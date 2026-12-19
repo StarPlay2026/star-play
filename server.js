@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -13,8 +12,7 @@ app.use(express.static("public"));
 
 const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.BOT_TOKEN;
-const WEBAPP_URL =
-  process.env.WEBAPP_URL || "https://star-play.onrender.com";
+const WEBAPP_URL = process.env.WEBAPP_URL || "https://star-play.onrender.com";
 const ADMIN_TELEGRAM_ID = process.env.ADMIN_TELEGRAM_ID;
 
 if (!process.env.DATABASE_URL) {
@@ -94,11 +92,26 @@ async function setupDatabase() {
     ON game_sessions(telegram_id, started_at DESC)
   `);
 
-  // بستن بازی‌های فعال قدیمی برای جلوگیری از خطای ایندکس
+  // اگر کاربری چند بازی فعال قدیمی داشته باشد،
+  // فقط جدیدترین بازی فعال باقی می‌ماند.
   await pool.query(`
+    WITH duplicate_games AS (
+      SELECT id,
+             ROW_NUMBER() OVER (
+               PARTITION BY telegram_id
+               ORDER BY started_at DESC
+             ) AS row_number
+      FROM game_sessions
+      WHERE status = 'active'
+    )
     UPDATE game_sessions
-    SET status='cancelled', finished_at=NOW()
-    WHERE status='active'
+    SET status = 'cancelled',
+        finished_at = NOW()
+    WHERE id IN (
+      SELECT id
+      FROM duplicate_games
+      WHERE row_number > 1
+    )
   `);
 
   await pool.query(`
@@ -123,11 +136,12 @@ function verifyTelegramData(initData) {
   if (!hash) return null;
 
   const authDate = Number(params.get("auth_date"));
+  const now = Date.now() / 1000;
 
   if (
     !authDate ||
-    authDate > Date.now() / 1000 + 60 ||
-    Date.now() / 1000 - authDate > 86400
+    authDate > now + 60 ||
+    now - authDate > 86400
   ) {
     return null;
   }
@@ -308,6 +322,8 @@ async function generateRounds() {
 
 app.get("/api/stats", async (req, res) => {
   try {
+    await generateRounds();
+
     const day = new Date().toISOString().slice(0, 10);
 
     const result = await pool.query(`
@@ -851,21 +867,4 @@ app.post(
         `UPDATE game_sessions
          SET revealed=$2,
              score=$3,
-             status=$4,
-             finished_at=CASE WHEN $4='won' THEN NOW() ELSE NULL END
-         WHERE id=$1`,
-        [
-          sessionId,
-          JSON.stringify(newRevealed),
-          score,
-          won ? "won" : "active"
-        ]
-      );
-
-      await client.query("COMMIT");
-
-      res.json({
-        success: true,
-        result: won ? "won" : "safe",
-        cell,
-        revealed: newR
+             
