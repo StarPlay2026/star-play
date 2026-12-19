@@ -38,6 +38,7 @@ th,td{padding:12px 5px;border-bottom:1px solid #27334a;text-align:center}
 .note{font-size:11px;color:#8291aa;line-height:2;text-align:center}
 .message{text-align:center;color:#38eaff;font-size:13px;margin-top:12px;line-height:2}
 #gamePage{display:none}
+.giftButton{background:linear-gradient(90deg,#8b35e8,#e044d4)}
 </style>
 </head>
 <body>
@@ -45,7 +46,6 @@ th,td{padding:12px 5px;border-bottom:1px solid #27334a;text-align:center}
 
 <div class="wrap">
 
-  <!-- صفحه اصلی -->
   <section id="homePage">
     <div class="panel" style="text-align:center;padding:28px 16px">
       <h2 style="color:#36eaff">به STAR PLAY خوش آمدی ⭐</h2>
@@ -68,7 +68,6 @@ th,td{padding:12px 5px;border-bottom:1px solid #27334a;text-align:center}
       <h3>🎁 شارژ توکن</h3>
       <p style="color:#aabbd5;font-size:13px;line-height:2">
         کد هدیه را وارد کن و ۵۰۰۰ توکن مجازی دریافت کن.
-        هر حساب فقط یک بار می‌تواند از کد استفاده کند.
       </p>
       <label for="promoCode">کد شارژ</label>
       <input id="promoCode" placeholder="کد را وارد کن">
@@ -76,11 +75,20 @@ th,td{padding:12px 5px;border-bottom:1px solid #27334a;text-align:center}
         🎁 دریافت ۵۰۰۰ توکن
       </button>
       <div id="promoMessage" class="message"></div>
-      <p class="note">کد هدیه: FILOO | ظرفیت: ۱۰۰۰ حساب</p>
+    </div>
+
+    <div class="panel" style="text-align:center">
+      <h3>🎁 جایزه روزانه STAR PLAY</h3>
+      <p style="color:#aabbd5;font-size:13px;line-height:2">
+        هر روز وارد شو و هدیه روزانه‌ات رو بگیر!
+      </p>
+      <button class="giftButton" id="dailyButton" onclick="claimDailyGift()" disabled>
+        🎁 دریافت جایزه روزانه
+      </button>
+      <div id="dailyMessage" class="message"></div>
     </div>
   </section>
 
-  <!-- صفحه بازی -->
   <section id="gamePage">
     <button onclick="goHome()" style="background:#263653">⬅ بازگشت به صفحه اصلی</button>
 
@@ -198,6 +206,7 @@ async function initialize() {
 
     $("enterButton").disabled = false;
     $("redeemButton").disabled = false;
+    $("dailyButton").disabled = false;
   } catch (error) {
     $("loginMessage").textContent = error.message;
   }
@@ -235,6 +244,24 @@ async function redeemCode() {
   } finally {
     $("redeemButton").disabled = false;
   }
+}
+
+function claimDailyGift() {
+  const today = new Date().toISOString().slice(0, 10);
+  const lastClaim = localStorage.getItem("sp_daily_gift");
+
+  if (lastClaim === today) {
+    $("dailyMessage").textContent = "❤️ جایزه امروزت رو قبلاً گرفتی!";
+    return;
+  }
+
+  localStorage.setItem("sp_daily_gift", today);
+  balance += 100;
+  updateStats();
+
+  $("dailyMessage").textContent =
+    "🎉 تبریک! ۱۰۰ توکن نمایشی دریافت کردی.";
+  $("dailyButton").disabled = true;
 }
 
 function openGame() {
