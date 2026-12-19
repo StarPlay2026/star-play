@@ -5,103 +5,53 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STARX</title>
-
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080808;color:white;
- font-family:Tahoma,Arial,sans-serif;
-}
+body{margin:0;background:#080808;color:white;font-family:Tahoma,Arial,sans-serif}
 button,input{font-family:inherit}
-.app{
- max-width:480px;min-height:100vh;margin:auto;
- padding:20px 15px 40px;
- background:radial-gradient(ellipse at top,#390b0b,#080808 55%);
-}
-header{
- display:flex;justify-content:space-between;
- align-items:center;margin-bottom:25px
-}
-.logo{
- color:#ff2929;font-size:27px;font-weight:900;
- letter-spacing:2px;text-shadow:0 0 15px red
-}
-.user{
- background:#191919;border:1px solid #444;
- padding:10px;border-radius:20px;font-size:11px
-}
+.app{max-width:480px;min-height:100vh;margin:auto;padding:20px 15px 40px;background:radial-gradient(ellipse at top,#390b0b,#080808 55%)}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.logo{color:#ff2929;font-size:27px;font-weight:900;letter-spacing:2px;text-shadow:0 0 15px red}
+.user{background:#191919;border:1px solid #444;padding:10px;border-radius:20px;font-size:11px}
 .hero{text-align:center;padding:20px 0}
 .hero h1{font-size:30px}
 .hero h1 span{color:#ff2929}
 .hero p{font-size:12px;color:#aaa;line-height:2}
-.card{
- background:linear-gradient(145deg,#241010,#111);
- border:1px solid #572020;border-radius:18px;
- padding:18px;margin-bottom:18px;
-}
+.card{background:linear-gradient(145deg,#241010,#111);border:1px solid #572020;border-radius:18px;padding:18px;margin-bottom:18px}
 .heading{font-size:17px;font-weight:bold;margin-bottom:16px}
-.balance{
- background:#171717;border:1px solid #383838;
- border-radius:14px;padding:17px;
-}
+.balance{background:#171717;border:1px solid #383838;border-radius:14px;padding:17px}
 .balance small{color:#aaa;font-size:12px}
-.amount{
- font-size:30px;font-weight:bold;
- color:#ff3939;margin:12px 0
-}
+.amount{font-size:30px;font-weight:bold;color:#ff3939;margin:12px 0}
 .caption{font-size:11px;color:#999}
-.grid{
- display:grid;grid-template-columns:1fr 1fr;
- gap:12px;margin-top:15px
-}
-.coin{
- background:#171717;border:1px solid #383838;
- padding:14px;border-radius:13px
-}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.coin{background:#171717;border:1px solid #383838;padding:14px;border-radius:13px}
 .coin strong{display:block;font-size:19px;margin-top:10px}
-.btn{
- width:100%;padding:13px;border:0;
- border-radius:11px;background:#e52626;
- color:white;font-weight:bold;cursor:pointer
-}
-.btn.secondary{
- background:#242424;border:1px solid #555
-}
+.btn{width:100%;padding:13px;border:0;border-radius:11px;background:#e52626;color:white;font-weight:bold;cursor:pointer}
+.btn.secondary{background:#242424;border:1px solid #555}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .game-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.game{
- text-align:center;background:#171717;
- border:1px solid #4b2020;border-radius:15px;
- padding:18px 10px
-}
+.game{text-align:center;background:#171717;border:1px solid #4b2020;border-radius:15px;padding:18px 10px}
 .game .emoji{font-size:32px}
 .game h3{margin:10px 0}
 .game p{font-size:11px;color:#aaa;line-height:1.8}
-.promo input{
- width:100%;padding:14px;border-radius:10px;
- background:#090909;color:white;
- border:1px solid #444;margin:10px 0
-}
-.status{
- font-size:12px;color:#aaa;line-height:2;
- margin-top:12px;white-space:pre-wrap
-}
-.notice{
- text-align:center;color:#777;font-size:10px;
- line-height:2;margin:25px 0
-}
-.toast{
- position:fixed;bottom:20px;left:50%;
- transform:translateX(-50%);
- background:#252525;border:1px solid #e33;
- padding:13px 18px;border-radius:12px;
- font-size:12px;display:none;z-index:10;
- width:max-content;max-width:90%
-}
-.loading{opacity:.5;pointer-events:none}
+.promo input{width:100%;padding:14px;border-radius:10px;background:#090909;color:white;border:1px solid #444;margin:10px 0}
+.status{font-size:12px;color:#aaa;line-height:2;margin-top:12px;white-space:pre-wrap}
+.notice{text-align:center;color:#777;font-size:10px;line-height:2;margin:25px 0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#252525;border:1px solid #e33;padding:13px 18px;border-radius:12px;font-size:12px;display:none;z-index:10;width:max-content;max-width:90%}
+.admin{border-color:#a52a2a}
+.admin-stat{background:#171717;border:1px solid #383838;padding:14px;border-radius:12px;margin-bottom:10px}
+.admin-stat small{color:#aaa}
+.admin-stat strong{display:block;color:#ff3939;font-size:22px;margin-top:8px;overflow-wrap:anywhere}
+.admin-section{margin-top:20px}
+.admin-section h3{font-size:14px;color:#ff5555}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px;min-width:330px}
+td,th{padding:10px 7px;border-bottom:1px solid #393939;text-align:right;white-space:nowrap}
+th{color:#ff5555}
+.hidden{display:none}
 </style>
 </head>
 
@@ -109,85 +59,119 @@ header{
 <div class="app">
 
 <header>
- <div class="logo">STARX 🔥</div>
- <div class="user" id="username">بازیکن STARX</div>
+  <div class="logo">STARX 🔥</div>
+  <div class="user" id="username">بازیکن STARX</div>
 </header>
 
 <section class="hero">
- <h1>به دنیای <span>STARX</span> خوش آمدی</h1>
- <p>بازی کن، رقابت کن و امتیاز جمع کن.</p>
+  <h1>به دنیای <span>STARX</span> خوش آمدی</h1>
+  <p>بازی کن، رقابت کن و امتیاز جمع کن.</p>
 </section>
 
 <section class="card">
- <div class="heading">💰 کیف پول من</div>
-
- <div class="balance">
-  <small>موجودی حساب STARX</small>
-  <div class="amount" id="stars">---</div>
-  <div class="caption">امتیاز داخلی STARX</div>
- </div>
-
- <div class="grid">
-  <div class="coin">
-   <small>TON</small>
-   <strong>اتصال نشده</strong>
+  <div class="heading">💰 کیف پول من</div>
+  <div class="balance">
+    <small>موجودی حساب STARX</small>
+    <div class="amount" id="stars">---</div>
+    <div class="caption">امتیاز داخلی STARX</div>
   </div>
-  <div class="coin">
-   <small>Telegram Stars</small>
-   <strong>اتصال نشده</strong>
+
+  <div class="grid">
+    <div class="coin"><small>TON</small><strong>اتصال نشده</strong></div>
+    <div class="coin"><small>Telegram Stars</small><strong>اتصال نشده</strong></div>
   </div>
- </div>
 
- <div class="actions">
-  <button class="btn" onclick="showToast('درگاه پرداخت هنوز راه‌اندازی نشده است.')">
-   ➕ شارژ حساب
-  </button>
-  <button class="btn secondary" onclick="showToast('سیستم برداشت هنوز راه‌اندازی نشده است.')">
-   برداشت
-  </button>
- </div>
-
- <div id="accountStatus" class="status">در حال دریافت اطلاعات حساب...</div>
+  <div class="actions">
+    <button class="btn" onclick="showToast('درگاه پرداخت هنوز راه‌اندازی نشده است.')">➕ شارژ حساب</button>
+    <button class="btn secondary" onclick="showToast('سیستم برداشت هنوز راه‌اندازی نشده است.')">برداشت</button>
+  </div>
+  <div id="accountStatus" class="status">در حال دریافت اطلاعات حساب...</div>
 </section>
 
 <section class="card">
- <div class="heading">🎮 بازی‌های STARX</div>
- <div class="game-grid">
-  <div class="game">
-   <div class="emoji">🚀</div>
-   <h3>CRASH</h3>
-   <p>به‌زودی فعال می‌شود.</p>
-   <button class="btn secondary" disabled>به‌زودی</button>
+  <div class="heading">🎮 بازی‌های STARX</div>
+  <div class="game-grid">
+    <div class="game">
+      <div class="emoji">🚀</div>
+      <h3>CRASH</h3>
+      <p>به‌زودی فعال می‌شود.</p>
+      <button class="btn secondary" disabled>به‌زودی</button>
+    </div>
+    <div class="game">
+      <div class="emoji">💣</div>
+      <h3>MINES</h3>
+      <p>به‌زودی فعال می‌شود.</p>
+      <button class="btn secondary" disabled>به‌زودی</button>
+    </div>
   </div>
-  <div class="game">
-   <div class="emoji">💣</div>
-   <h3>MINES</h3>
-   <p>به‌زودی فعال می‌شود.</p>
-   <button class="btn secondary" disabled>به‌زودی</button>
-  </div>
- </div>
 </section>
 
 <section class="card promo">
- <div class="heading">🎁 کد هدیه</div>
- <p class="caption">کد هدیه خود را وارد کن.</p>
- <input id="promoCode" placeholder="کد هدیه را وارد کن">
- <button class="btn" id="redeemButton" onclick="redeemCode()">
-  ثبت کد هدیه
- </button>
- <div id="promoStatus" class="status"></div>
+  <div class="heading">🎁 کد هدیه</div>
+  <p class="caption">کد هدیه خود را وارد کن.</p>
+  <input id="promoCode" placeholder="کد هدیه را وارد کن">
+  <button class="btn" id="redeemButton" onclick="redeemCode()">ثبت کد هدیه</button>
+  <div id="promoStatus" class="status"></div>
 </section>
 
 <section class="card">
- <div class="heading">👥 دعوت دوستان</div>
- <p class="caption">دوستانت را به STARX دعوت کن.</p>
- <button class="btn" onclick="inviteFriends()">اشتراک‌گذاری لینک دعوت</button>
+  <div class="heading">👥 دعوت دوستان</div>
+  <p class="caption">دوستانت را به STARX دعوت کن.</p>
+  <button class="btn" onclick="inviteFriends()">اشتراک‌گذاری لینک دعوت</button>
+</section>
+
+<!-- پنل مدیریت؛ فقط پس از تأیید سرور نمایش داده می‌شود -->
+<section class="card admin hidden" id="adminPanel">
+  <div class="heading">👑 پنل مدیریت STARX</div>
+  <div class="caption">دسترسی مدیر تأیید شده است.</div>
+
+  <div class="admin-section">
+    <div class="admin-stat">
+      <small>تعداد کاربران</small>
+      <strong id="adminUsers">---</strong>
+    </div>
+    <div class="admin-stat">
+      <small>مجموع امتیاز کاربران</small>
+      <strong id="adminBalance">---</strong>
+    </div>
+    <div class="admin-stat">
+      <small>تعداد تراکنش‌ها</small>
+      <strong id="adminTransactions">---</strong>
+    </div>
+  </div>
+
+  <div class="admin-section">
+    <h3>👥 فهرست کاربران</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>شناسه</th><th>نام کاربری</th><th>امتیاز</th></tr></thead>
+        <tbody id="usersTable">
+          <tr><td colspan="3">در حال دریافت اطلاعات...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-section">
+    <h3>📋 آخرین تراکنش‌ها</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>شناسه کاربر</th><th>نوع</th><th>مقدار</th><th>توضیحات</th></tr></thead>
+        <tbody id="transactionsTable">
+          <tr><td colspan="4">در حال دریافت اطلاعات...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <button class="btn secondary" style="margin-top:15px" onclick="loadAdmin()">🔄 به‌روزرسانی پنل</button>
+  <div id="adminStatus" class="status"></div>
 </section>
 
 <div class="notice">
- STARX<br>
- موجودی و تراکنش‌ها باید از طریق سرور تأیید شوند.
- پرداخت و برداشت واقعی هنوز فعال نیستند.
+  STARX<br>
+  موجودی و تراکنش‌ها باید از طریق سرور تأیید شوند.<br>
+  پرداخت و برداشت واقعی هنوز فعال نیستند.
 </div>
 
 </div>
@@ -199,126 +183,213 @@ const tg = window.Telegram?.WebApp;
 let currentUser = null;
 
 function showToast(message){
- const box=document.getElementById("toast");
- box.textContent=message;
- box.style.display="block";
- setTimeout(()=>box.style.display="none",3000);
+  const box=document.getElementById("toast");
+  box.textContent=message;
+  box.style.display="block";
+  setTimeout(()=>box.style.display="none",3000);
 }
 
 function getInitData(){
- return tg?.initData || "";
+  return tg?.initData || "";
 }
 
 async function api(url, options={}){
- const initData=getInitData();
+  const initData=getInitData();
+  if(!initData) throw new Error("لطفاً STARX را از داخل ربات تلگرام باز کن.");
 
- if(!initData){
-  throw new Error("لطفاً STARX را از داخل ربات تلگرام باز کن.");
- }
+  const headers={
+    "Content-Type":"application/json",
+    "x-telegram-init-data":initData,
+    ...(options.headers || {})
+  };
 
- const headers={
-  "Content-Type":"application/json",
-  "x-telegram-init-data":initData,
-  ...(options.headers || {})
- };
+  const response=await fetch(url,{...options,headers});
+  const data=await response.json().catch(()=>({}));
 
- const response=await fetch(url,{
-  ...options,
-  headers
- });
+  if(!response.ok){
+    throw new Error(data.error || "خطا در ارتباط با سرور");
+  }
+  return data;
+}
 
- const data=await response.json();
-
- if(!response.ok){
-  throw new Error(data.error || "خطا در ارتباط با سرور");
- }
-
- return data;
+function formatNumber(value){
+  const number=Number(value);
+  return Number.isFinite(number) ? number.toLocaleString("en-US") : "0";
 }
 
 async function loadAccount(){
- const status=document.getElementById("accountStatus");
+  const status=document.getElementById("accountStatus");
 
- try{
-  if(tg){
-   tg.ready();
-   tg.expand();
-   tg.setHeaderColor("#090909");
-   tg.setBackgroundColor("#090909");
+  try{
+    if(tg){
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor("#090909");
+      tg.setBackgroundColor("#090909");
+    }
+
+    const user=tg?.initDataUnsafe?.user;
+    if(user){
+      document.getElementById("username").textContent=
+        user.first_name || user.username || "بازیکن STARX";
+    }
+
+    const result=await api("/api/me");
+    currentUser=result.user;
+
+    document.getElementById("stars").textContent=
+      formatNumber(currentUser.balance);
+
+    status.textContent="حساب شما با موفقیت به سرور متصل شد. ✓";
+
+    // تأیید مدیر فقط توسط سرور انجام می‌شود
+    await loadAdmin();
+
+  }catch(error){
+    document.getElementById("stars").textContent="---";
+    status.textContent=error.message;
   }
-
-  const user=tg?.initDataUnsafe?.user;
-
-  if(user){
-   document.getElementById("username").textContent=
-    user.first_name || user.username || "بازیکن STARX";
-  }
-
-  const result=await api("/api/me");
-
-  currentUser=result.user;
-
-  document.getElementById("stars").textContent=
-   Number(currentUser.balance).toLocaleString("en-US");
-
-  status.textContent="حساب شما با موفقیت به سرور متصل شد. ✓";
-
- }catch(error){
-  document.getElementById("stars").textContent="---";
-  status.textContent=error.message;
- }
 }
 
 async function redeemCode(){
- const input=document.getElementById("promoCode");
- const button=document.getElementById("redeemButton");
- const status=document.getElementById("promoStatus");
+  const input=document.getElementById("promoCode");
+  const button=document.getElementById("redeemButton");
+  const status=document.getElementById("promoStatus");
+  const code=input.value.trim();
 
- const code=input.value.trim();
+  if(!code){
+    status.textContent="لطفاً کد هدیه را وارد کن.";
+    return;
+  }
 
- if(!code){
-  status.textContent="لطفاً کد هدیه را وارد کن.";
-  return;
- }
+  button.disabled=true;
+  button.textContent="در حال بررسی...";
 
- button.disabled=true;
- button.textContent="در حال بررسی...";
+  try{
+    const result=await api("/api/redeem",{
+      method:"POST",
+      body:JSON.stringify({code})
+    });
 
- try{
-  const result=await api("/api/redeem",{
-   method:"POST",
-   body:JSON.stringify({code})
-  });
+    document.getElementById("stars").textContent=
+      formatNumber(result.balance);
 
-  document.getElementById("stars").textContent=
-   Number(result.balance).toLocaleString("en-US");
-
-  status.textContent=result.message || "کد با موفقیت ثبت شد.";
-  input.value="";
-
- }catch(error){
-  status.textContent=error.message;
- }finally{
-  button.disabled=false;
-  button.textContent="ثبت کد هدیه";
- }
+    status.textContent=result.message || "کد با موفقیت ثبت شد.";
+    input.value="";
+  }catch(error){
+    status.textContent=error.message;
+  }finally{
+    button.disabled=false;
+    button.textContent="ثبت کد هدیه";
+  }
 }
 
 function inviteFriends(){
- const botLink="https://t.me/StarPlayDemoBot";
+  const botLink="https://t.me/StarPlayDemoBot";
 
- if(tg){
-  tg.openTelegramLink(botLink);
- }else if(navigator.share){
-  navigator.share({
-   title:"STARX",
-   text:"به STARX بپیوند!",
-   url:botLink
+  if(tg){
+    tg.openTelegramLink(botLink);
+  }else if(navigator.share){
+    navigator.share({
+      title:"STARX",
+      text:"به STARX بپیوند!",
+      url:botLink
+    });
+  }else{
+    navigator.clipboard?.writeText(botLink);
+    showToast("لینک ربات کپی شد.");
+  }
+}
+
+function pick(object, keys, fallback=""){
+  for(const key of keys){
+    if(object && object[key] !== undefined && object[key] !== null){
+      return object[key];
+    }
+  }
+  return fallback;
+}
+
+function makeCell(value){
+  const td=document.createElement("td");
+  td.textContent=String(value ?? "-");
+  return td;
+}
+
+function renderRows(elementId, rows, columns, emptyMessage){
+  const tbody=document.getElementById(elementId);
+  tbody.replaceChildren();
+
+  if(!Array.isArray(rows) || rows.length===0){
+    const tr=document.createElement("tr");
+    const td=makeCell(emptyMessage);
+    td.colSpan=columns.length;
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+
+  rows.forEach(item=>{
+    const tr=document.createElement("tr");
+    columns.forEach(column=>{
+      tr.appendChild(makeCell(pick(item,column.keys,"-")));
+    });
+    tbody.appendChild(tr);
   });
- }else{
-  navigator.clipboard?.writeText(botLink);
-  showToast("لینک ربات کپی شد.");
- }
+}
+
+async function loadAdmin(){
+  const panel=document.getElementById("adminPanel");
+  const status=document.getElementById("adminStatus");
+
+  panel.classList.add("hidden");
+
+  try{
+    // اگر کاربر مدیر نباشد، سرور درخواست را رد می‌کند
+    const summary=await api("/api/admin/summary");
+    const usersResult=await api("/api/admin/users");
+    const transactionsResult=await api("/api/admin/transactions");
+
+    const users=Array.isArray(usersResult) ? usersResult :
+      (usersResult.users || usersResult.rows || []);
+
+    const transactions=Array.isArray(transactionsResult) ? transactionsResult :
+      (transactionsResult.transactions || transactionsResult.rows || []);
+
+    const totalUsers=pick(summary,["totalUsers","total_users","usersCount","userCount"],users.length);
+    const totalBalance=pick(summary,["totalBalance","total_balance","totalPoints","total_points"],"اطلاعات موجود نیست");
+    const totalTransactions=pick(summary,["totalTransactions","total_transactions","transactionsCount"],transactions.length);
+
+    document.getElementById("adminUsers").textContent=formatNumber(totalUsers);
+    document.getElementById("adminBalance").textContent=
+      typeof totalBalance==="number" || !isNaN(Number(totalBalance))
+        ? formatNumber(totalBalance) : String(totalBalance);
+    document.getElementById("adminTransactions").textContent=formatNumber(totalTransactions);
+
+    renderRows("usersTable",users,[
+      {keys:["telegram_id","telegramId","id"]},
+      {keys:["username","first_name","name"]},
+      {keys:["balance","points"]}
+    ],"هنوز کاربری ثبت نشده است.");
+
+    renderRows("transactionsTable",transactions,[
+      {keys:["telegram_id","telegramId","user_id"]},
+      {keys:["type"]},
+      {keys:["amount"]},
+      {keys:["description"]}
+    ],"هنوز تراکنشی ثبت نشده است.");
+
+    panel.classList.remove("hidden");
+    status.textContent="اطلاعات پنل با موفقیت دریافت شد. ✓";
+
+  }catch(error){
+    // خطای دسترسی مدیر برای کاربران عادی طبیعی است
+    if(error.message.includes("403") || error.message.toLowerCase().includes("admin")){
+      status.textContent="دسترسی مدیریت برای این حساب فعال نیست.";
+    }else{
+      status.textContent="پنل مدیریت بارگذاری نشد: "+error.message;
+    }
+  }
 }
 
 loadAccount();
