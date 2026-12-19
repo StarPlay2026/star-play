@@ -7,412 +7,359 @@
 <title>STAR PLAY</title>
 
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;color:white;background:#05030d;
- font-family:Tahoma,Arial,sans-serif;
- background-image:
- radial-gradient(ellipse at 50% 10%,#291052,transparent 55%),
- radial-gradient(ellipse at 90% 80%,#071b48,transparent 50%);
- min-height:100vh
+* {
+  box-sizing: border-box;
 }
-.wrap{max-width:480px;margin:auto;padding:18px}
-header{text-align:center;padding:15px}
-.logo{
- font-size:34px;font-weight:900;letter-spacing:3px;
- text-shadow:0 0 12px #9b4dff,0 0 30px #493bff
+
+body {
+  margin: 0;
+  background: #080812;
+  color: #fff;
+  font-family: Tahoma, Arial, sans-serif;
 }
-.sub{font-size:11px;color:#aaa;margin-top:8px}
-.card,.balance{
- background:linear-gradient(145deg,#17112b,#090d20);
- border:1px solid #54328a;border-radius:18px;
- padding:17px;margin:14px 0;
- box-shadow:0 0 22px #5925a522
+
+main {
+  max-width: 760px;
+  margin: auto;
+  padding: 22px 14px 40px;
 }
-.balance{text-align:center}
-.balance strong{
- display:block;color:#a98bff;font-size:26px;margin-top:8px
+
+h1 {
+  text-align: center;
+  color: #c7a6ff;
+  font-size: 32px;
+  letter-spacing: 3px;
+  text-shadow: 0 0 20px #8b50ff;
 }
-button{
- width:100%;border:0;border-radius:13px;padding:15px;
- font-size:16px;font-weight:bold;color:white;
- background:linear-gradient(90deg,#7028d8,#245dff);
- box-shadow:0 0 18px #673bff66;cursor:pointer;margin-top:10px
+
+.subtitle {
+  text-align: center;
+  color: #aaa2bd;
+  font-size: 13px;
+  margin-bottom: 25px;
 }
-button:disabled{opacity:.4}
-.secondary{background:#242038;box-shadow:none}
-input{
- width:100%;padding:14px;border-radius:12px;
- background:#090d20;color:white;border:1px solid #7042c8;
- font-size:16px;margin-top:8px
+
+.panel {
+  background: #151326;
+  border: 1px solid #342956;
+  border-radius: 17px;
+  padding: 16px;
+  margin: 14px 0;
+  box-shadow: 0 8px 30px #0005;
 }
-label{display:block;color:#c5b5ff;font-size:14px}
-#game{display:none}
-.arena{
- height:350px;position:relative;overflow:hidden;
- border:1px solid #51348c;border-radius:18px;
- background:
- radial-gradient(circle at 50% 85%,#271052,transparent 48%),
- linear-gradient(#080817,#030611);
- margin:15px 0
+
+h2 {
+  font-size: 17px;
+  color: #d8c5ff;
+  margin-top: 0;
 }
-.stars{
- position:absolute;inset:0;
- background-image:
- radial-gradient(2px 2px at 20% 20%,white 50%,transparent),
- radial-gradient(2px 2px at 70% 30%,#9f8bff 50%,transparent),
- radial-gradient(1px 1px at 40% 60%,white 50%,transparent),
- radial-gradient(2px 2px at 85% 75%,#5a9cff 50%,transparent);
- background-size:150px 140px;
- animation:twinkle 3s infinite alternate
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
-@keyframes twinkle{to{opacity:.3}}
-.multiplier{
- position:absolute;top:18px;width:100%;text-align:center;
- font-size:43px;font-weight:bold;color:#b38aff;
- text-shadow:0 0 15px #8b43ff
+
+.stat {
+  background: #0d0c19;
+  border-radius: 12px;
+  padding: 13px 5px;
+  text-align: center;
 }
-.rocket{
- position:absolute;bottom:25px;left:50%;
- transform:translateX(-50%);
- font-size:62px;z-index:3;
- filter:drop-shadow(0 0 15px #8b42ff);
- transition:bottom .12s linear
+
+.stat b {
+  display: block;
+  font-size: 22px;
+  color: #d9c5ff;
+  margin-bottom: 6px;
 }
-.flame{
- position:absolute;left:50%;bottom:-27px;
- width:18px;height:40px;transform:translateX(-50%);
- background:linear-gradient(#8b45ff,#238cff,transparent);
- border-radius:50%;filter:blur(7px);
- animation:fire .18s infinite alternate
+
+.stat span {
+  font-size: 11px;
+  color: #aaa2bd;
 }
-@keyframes fire{to{height:58px;opacity:.5}}
-.status{text-align:center;color:#bbb;min-height:25px}
-.history-item{
- display:flex;justify-content:space-between;align-items:center;
- gap:8px;padding:13px;margin:8px 0;
- background:#111020;border:1px solid #30234e;
- border-radius:12px;font-size:12px
+
+#status {
+  text-align: center;
+  color: #aaa2bd;
+  font-size: 12px;
+  margin-top: 13px;
 }
-.win{color:#45e6a1;font-weight:bold}
-.loss{color:#ff6584;font-weight:bold}
-.empty{text-align:center;color:#777;padding:20px;font-size:13px}
-.note{font-size:11px;color:#777;text-align:center;line-height:1.9}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+th, td {
+  text-align: center;
+  padding: 12px 4px;
+  border-bottom: 1px solid #302943;
+}
+
+th {
+  color: #aaa2bd;
+  font-weight: normal;
+}
+
+.high {
+  color: #48e6a0;
+  font-weight: bold;
+}
+
+.low {
+  color: #ff718b;
+  font-weight: bold;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 16px;
+  background: #7650c9;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .4;
+}
+
+.note {
+  color: #b9b2c8;
+  font-size: 12px;
+  line-height: 2;
+}
+
+@media(max-width:420px) {
+  table {
+    font-size: 10px;
+  }
+
+  th, td {
+    padding: 10px 2px;
+  }
+}
 </style>
 </head>
 
 <body>
-<div class="wrap">
+<main>
 
-<header>
- <div class="logo">🚀 STAR PLAY</div>
- <div class="sub">NEON SPACE • CRASH GAME</div>
-</header>
+<h1>STAR PLAY</h1>
+<div class="subtitle">نمایشگر آزمایشی ضرایب ⭐</div>
 
-<section id="home">
+<section class="panel">
+  <h2>آمار امروز</h2>
 
- <div class="balance">
-  ⭐ موجودی ستاره‌های مجازی
-  <strong id="balance">1000</strong>
- </div>
+  <div class="stats">
+    <div class="stat">
+      <b id="total">۰</b>
+      <span>کل دست‌ها</span>
+    </div>
 
- <div class="card">
-  <h2 style="text-align:center">🚀 بازی CRASH</h2>
-  <p style="text-align:center;color:#aaa">
-   موشک را به پرواز دربیار و ضریب را دنبال کن!
-  </p>
-  <button onclick="openGame()">ورود به بازی 🚀</button>
- </div>
+    <div class="stat">
+      <b id="high">۰</b>
+      <span>بالای ۱.۸۰</span>
+    </div>
 
- <div class="card">
-  <h3 style="text-align:center">🎁 شارژ موجودی با کد هدیه</h3>
-  <p style="text-align:center;color:#aaa">
-   کد FILOO را وارد کن و ۵۰۰۰ ستاره مجازی بگیر!
-  </p>
-  <input id="giftCode" placeholder="کد هدیه را وارد کن">
-  <button onclick="redeemGift()">دریافت ۵۰۰۰ ستاره ⭐</button>
-  <p id="giftMessage" style="text-align:center"></p>
- </div>
-
- <div class="card">
-  <h3 style="text-align:center">💎 MINES</h3>
-  <p style="text-align:center;color:#888">به‌زودی...</p>
- </div>
-
- <div class="card">
-  <h3 style="text-align:center">🎁 DAILY REWARD</h3>
-  <p style="text-align:center;color:#888">به‌زودی...</p>
- </div>
-
- <p class="note">STAR PLAY یک بازی نمایشی با امتیاز مجازی است.</p>
-</section>
-
-<section id="game">
-
- <div class="balance">
-  ⭐ موجودی ستاره‌های مجازی
-  <strong id="gameBalance">1000</strong>
- </div>
-
- <div class="arena">
-  <div class="stars"></div>
-  <div class="multiplier" id="multiplier">1.00x</div>
-  <div class="rocket" id="rocket">
-   🚀
-   <div class="flame"></div>
+    <div class="stat">
+      <b id="low">۰</b>
+      <span>زیر ۱.۸۰</span>
+    </div>
   </div>
- </div>
 
- <div class="status" id="status">برای شروع آماده‌ای؟</div>
-
- <div class="card">
-  <label for="betAmount">💰 مبلغ ورود (ستاره مجازی)</label>
-  <input
-   id="betAmount"
-   type="number"
-   min="1"
-   step="1"
-   value="10"
-   placeholder="مبلغ دلخواه را وارد کن"
-  >
-  <p class="note">مبلغ دلخواه خودت را وارد کن.</p>
- </div>
-
- <button id="start">شروع پرواز 🚀</button>
- <button id="cash" disabled>دریافت امتیاز ⭐</button>
-
- <div class="card">
-  <h3>📊 تاریخچه بازی‌ها</h3>
-  <div id="history"></div>
-  <button class="secondary" onclick="clearHistory()">
-   پاک کردن تاریخچه
-  </button>
- </div>
-
- <button class="secondary" onclick="goHome()">بازگشت به خانه</button>
-
- <p class="note">
-  امتیازها مجازی و صرفاً برای سرگرمی هستند و ارزش نقدی ندارند.
- </p>
+  <div id="status">در حال اتصال به سرور...</div>
 </section>
 
-</div>
+<section class="panel">
+  <h2>تاریخچه ضرایب</h2>
+
+  <p class="note">
+    تمام نتایج ثبت‌شده در سرور در این قسمت قابل مشاهده هستند.
+    برای دیدن دست‌های قدیمی‌تر از دکمه پایین استفاده کن.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>شماره</th>
+        <th>ضریب</th>
+        <th>نتیجه</th>
+        <th>تاریخ و ساعت</th>
+      </tr>
+    </thead>
+
+    <tbody id="history">
+      <tr>
+        <td colspan="4">در حال بارگذاری...</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="controls">
+    <button id="older">دست‌های قدیمی‌تر</button>
+    <button id="newer" disabled>جدیدتر</button>
+  </div>
+</section>
+
+<section class="panel note">
+  <strong>توجه:</strong>
+  STAR PLAY در این نسخه فقط یک شبیه‌ساز سرگرمی است.
+  ضرایب نمایشی هستند و امتیاز نقدی، شرط‌بندی،
+  پرداخت یا برداشت واقعی وجود ندارد.
+  تاریخچه نتایج، ضریب دست بعدی را پیش‌بینی نمی‌کند.
+</section>
+
+</main>
 
 <script>
-const $ = id => document.getElementById(id);
+let offset = 0;
+const pageSize = 30;
 
-function readNumber(key, fallback){
- const value=Number(localStorage.getItem(key));
- return Number.isSafeInteger(value) && value>=0 ? value : fallback;
+function fa(number) {
+  return Number(number).toLocaleString("fa-IR");
 }
 
-let points=readNumber("starPoints",1000);
-let history=[];
+async function loadStats() {
+  const response = await fetch("/api/stats");
 
-try{
- history=JSON.parse(localStorage.getItem("starHistory")||"[]");
- if(!Array.isArray(history)) history=[];
-}catch(e){history=[];}
+  if (!response.ok) {
+    throw new Error("خطا در دریافت آمار");
+  }
 
-let running=false;
-let multiplier=1;
-let startTime=0;
-let crashAt=0;
-let frame=null;
-let bet=10;
-let roundNumber=readNumber("roundNumber",history.length);
+  const data = await response.json();
 
-function savePoints(){
- localStorage.setItem("starPoints",String(points));
- $("balance").textContent=points;
- $("gameBalance").textContent=points;
+  document.getElementById("total").textContent =
+    fa(data.total);
+
+  document.getElementById("high").textContent =
+    fa(data.high);
+
+  document.getElementById("low").textContent =
+    fa(data.low);
+
+  document.getElementById("status").textContent =
+    "تاریخ UTC: " + data.day +
+    " | هدف روزانه: " + fa(data.dailyTarget) + " دست";
 }
 
-function redeemGift(){
- const input=$("giftCode");
- const message=$("giftMessage");
+async function loadHistory() {
+  const response = await fetch(
+    "/api/rounds?limit=" + pageSize +
+    "&offset=" + offset
+  );
 
- if(input.value.trim().toUpperCase()!=="FILOO"){
-  message.style.color="#ff6584";
-  message.textContent="❌ کد هدیه اشتباه است";
-  return;
- }
+  if (!response.ok) {
+    throw new Error("خطا در دریافت تاریخچه");
+  }
 
- if(localStorage.getItem("filooUsed")==="yes"){
-  message.style.color="#ff6584";
-  message.textContent="❌ این کد قبلاً استفاده شده است";
-  return;
- }
+  const data = await response.json();
+  const body = document.getElementById("history");
 
- points+=5000;
- localStorage.setItem("filooUsed","yes");
- savePoints();
+  body.replaceChildren();
 
- message.style.color="#45e6a1";
- message.textContent="🎉 ۵۰۰۰ ستاره مجازی دریافت کردی!";
- input.value="";
+  if (!data.rounds.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 4;
+    cell.textContent = "هنوز دستی ثبت نشده است.";
+
+    row.appendChild(cell);
+    body.appendChild(row);
+  }
+
+  data.rounds.forEach(item => {
+    const row = document.createElement("tr");
+
+    const number = document.createElement("td");
+    number.textContent = fa(item.day_number);
+
+    const multiplier = document.createElement("td");
+    multiplier.textContent =
+      Number(item.multiplier).toFixed(2) + "x";
+
+    const result = document.createElement("td");
+
+    const isHigh = item.result_group === "HIGH";
+
+    multiplier.className = isHigh ? "high" : "low";
+    result.className = isHigh ? "high" : "low";
+
+    result.textContent = isHigh
+      ? "بالای ۱.۸۰"
+      : "زیر ۱.۸۰";
+
+    const date = document.createElement("td");
+    date.textContent =
+      new Date(item.created_at).toLocaleString("fa-IR");
+
+    row.append(number, multiplier, result, date);
+    body.appendChild(row);
+  });
+
+  document.getElementById("older").disabled =
+    offset + pageSize >= data.total;
+
+  document.getElementById("newer").disabled =
+    offset === 0;
 }
 
-function saveHistory(){
- localStorage.setItem("starHistory",JSON.stringify(history));
- renderHistory();
+document.getElementById("older").onclick = async () => {
+  offset += pageSize;
+
+  try {
+    await loadHistory();
+  } catch (error) {
+    showError();
+  }
+};
+
+document.getElementById("newer").onclick = async () => {
+  offset = Math.max(0, offset - pageSize);
+
+  try {
+    await loadHistory();
+  } catch (error) {
+    showError();
+  }
+};
+
+function showError() {
+  document.getElementById("status").textContent =
+    "ارتباط با سرور برقرار نشد. دوباره تلاش کن.";
 }
 
-function renderHistory(){
- const box=$("history");
-
- if(history.length===0){
-  box.innerHTML='<div class="empty">هنوز بازی‌ای انجام ندادی.</div>';
-  return;
- }
-
- box.innerHTML=history.slice(0,30).map(item=>`
-  <div class="history-item">
-   <div>
-    <b>دست #${item.id}</b><br>
-    <span style="color:#999">${item.date}</span>
-   </div>
-   <div>
-    <b>${item.multiplier}x</b><br>
-    <span style="color:#999">ضریب نهایی</span>
-   </div>
-   <div class="${item.win?'win':'loss'}">
-    ${item.win?'+':'−'}${item.amount} ⭐
-    <br>${item.win?'سود':'باخت'}
-   </div>
-  </div>
- `).join("");
+async function refresh() {
+  try {
+    await Promise.all([
+      loadStats(),
+      loadHistory()
+    ]);
+  } catch (error) {
+    showError();
+  }
 }
 
-function recordRound(win,amount,finalMultiplier){
- roundNumber++;
- localStorage.setItem("roundNumber",String(roundNumber));
+refresh();
 
- history.unshift({
-  id:roundNumber,
-  multiplier:finalMultiplier.toFixed(2),
-  amount:amount,
-  win:win,
-  date:new Date().toLocaleString("fa-IR")
- });
+setInterval(() => {
+  loadStats().catch(() => {});
 
- saveHistory();
-}
-
-function openGame(){
- $("home").style.display="none";
- $("game").style.display="block";
- savePoints();
- renderHistory();
- resetRocket();
-}
-
-function goHome(){
- if(running) return;
- $("game").style.display="none";
- $("home").style.display="block";
- savePoints();
-}
-
-function resetRocket(){
- $("rocket").style.bottom="25px";
- $("multiplier").textContent="1.00x";
- $("status").textContent="برای شروع آماده‌ای؟";
- $("start").disabled=false;
- $("cash").disabled=true;
-}
-
-function startFlight(){
- if(running) return;
-
- const amount=Number($("betAmount").value);
-
- if(!Number.isSafeInteger(amount)||amount<=0){
-  $("status").textContent="لطفاً یک مبلغ معتبر وارد کن.";
-  return;
- }
-
- if(amount>points){
-  $("status").textContent="موجودی مجازی کافی نیست.";
-  return;
- }
-
- bet=amount;
- points-=bet;
- savePoints();
-
- running=true;
- multiplier=1;
- startTime=performance.now();
- crashAt=7000+Math.random()*8000;
-
- $("start").disabled=true;
- $("cash").disabled=false;
- $("status").textContent="🚀 موشک در حال پرواز است!";
- $("rocket").style.bottom="25px";
-
- frame=requestAnimationFrame(animate);
-}
-
-function animate(now){
- if(!running) return;
-
- const elapsed=now-startTime;
- multiplier=1+elapsed/5000;
-
- $("multiplier").textContent=multiplier.toFixed(2)+"x";
-
- const height=Math.min(260,25+elapsed/30);
- $("rocket").style.bottom=height+"px";
-
- if(elapsed>=crashAt){
-  running=false;
-  recordRound(false,bet,multiplier);
-
-  $("status").textContent="💥 موشک متوقف شد! این دست باخت.";
-  $("start").disabled=false;
-  $("cash").disabled=true;
-  return;
- }
-
- frame=requestAnimationFrame(animate);
-}
-
-function cashOut(){
- if(!running) return;
-
- running=false;
- cancelAnimationFrame(frame);
-
- const finalMultiplier=multiplier;
- const returned=Math.floor(bet*finalMultiplier);
- const profit=returned-bet;
-
- points+=returned;
- savePoints();
-
- recordRound(true,profit,finalMultiplier);
-
- $("status").textContent=
-  "🎉 دریافت شد! سود مجازی: "+profit+" ستاره";
-
- $("cash").disabled=true;
- $("start").disabled=false;
-}
-
-function clearHistory(){
- if(running) return;
- if(!confirm("تاریخچه پاک شود؟")) return;
-
- history=[];
- saveHistory();
-}
-
-$("start").addEventListener("click",startFlight);
-$("cash").addEventListener("click",cashOut);
-
-savePoints();
-renderHistory();
+  if (offset === 0) {
+    loadHistory().catch(() => {});
+  }
+}, 10000);
 </script>
 
 </body>
