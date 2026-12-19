@@ -72,7 +72,6 @@ async function setupDatabase() {
     )
   `);
 
-  // جدول بازی‌ها
   await pool.query(`
     CREATE TABLE IF NOT EXISTS game_sessions (
       id TEXT PRIMARY KEY,
@@ -91,6 +90,12 @@ async function setupDatabase() {
   await pool.query(`
     CREATE INDEX IF NOT EXISTS game_sessions_user_date
     ON game_sessions(telegram_id, started_at DESC)
+  `);
+
+  await pool.query(`
+    CREATE UNIQUE INDEX IF NOT EXISTS one_active_game_per_user
+    ON game_sessions(telegram_id)
+    WHERE status = 'active'
   `);
 
   console.log("Database tables ready.");
@@ -177,7 +182,6 @@ async function telegramAuth(req, res, next) {
 
     req.telegramUser = user;
     next();
-
   } catch (error) {
     console.error("Telegram auth error:", error);
 
@@ -315,7 +319,6 @@ app.get("/api/stats", async (req, res) => {
       ...result.rows[0],
       dailyTarget: 2000
     });
-
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Database error" });
@@ -353,7 +356,6 @@ app.get("/api/rounds", async (req, res) => {
       rounds: result.rows,
       total: count.rows[0].total
     });
-
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "History error" });
@@ -373,7 +375,6 @@ app.get("/api/me", telegramAuth, async (req, res) => {
     );
 
     res.json({ user: result.rows[0] });
-
   } catch (error) {
     console.error(error);
     res.status(500).json({
@@ -466,7 +467,6 @@ app.post("/api/redeem", telegramAuth, async (req, res) => {
       message: "۵۰۰۰ امتیاز آزمایشی اضافه شد.",
       balance: updated.rows[0].balance
     });
-
   } catch (error) {
     try {
       await client.query("ROLLBACK");
@@ -509,7 +509,6 @@ app.get(
         balance: users.rows[0].total_balance,
         transactions: transactions.rows[0].total_transactions
       });
-
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "خطای دریافت آمار" });
@@ -535,7 +534,6 @@ app.get(
       `);
 
       res.json({ users: result.rows });
-
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "خطای دریافت کاربران" });
@@ -561,7 +559,6 @@ app.get(
       `);
 
       res.json({ transactions: result.rows });
-
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "خطای دریافت تراکنش‌ها" });
@@ -601,33 +598,17 @@ app.post("/api/games/start", telegramAuth, async (req, res) => {
   }
 
   const telegramId = String(req.telegramUser.id);
+  const sessionId = makeSessionId();
+
+  const crashAt = game === "CRASH"
+    ? crypto.randomInt(120, 501) / 100
+    : null;
+
+  const mines = game === "MINES"
+    ? createMines()
+    : null;
 
   try {
-    const existing = await pool.query(
-      `SELECT id FROM game_sessions
-       WHERE telegram_id=$1 AND status='active'
-       LIMIT 1`,
-      [telegramId]
-    );
-
-    if (existing.rowCount > 0) {
-      return res.status(409).json({
-        error: "ابتدا بازی فعال قبلی را تمام کن."
-      });
-    }
-
-    const sessionId = makeSessionId();
-
-    // نتیجه CRASH فقط روی سرور تعیین می‌شود
-    const crashAt = game === "CRASH"
-      ? Number((1.2 + Math.random() * 4.8).toFixed(2))
-      : null;
-
-    // جای مین‌ها روی سرور ساخته می‌شوند
-    const mines = game === "MINES"
-      ? createMines()
-      : null;
-
     await pool.query(
       `INSERT INTO game_sessions
        (id, telegram_id, game, crash_at, mines)
@@ -649,8 +630,13 @@ app.post("/api/games/start", telegramAuth, async (req, res) => {
       mineCount: game === "MINES" ? 5 : undefined,
       boardSize: game === "MINES" ? 25 : undefined
     });
-
   } catch (error) {
+    if (error.code === "23505") {
+      return res.status(409).json({
+        error: "ابتدا بازی فعال قبلی را تمام کن."
+      });
+    }
+
     console.error("Game start error:", error);
 
     res.status(500).json({
@@ -707,7 +693,6 @@ app.post(
       const elapsedSeconds =
         (Date.now() - new Date(session.started_at).getTime()) / 1000;
 
-      // ضریب از زمان شروع و فقط روی سرور محاسبه می‌شود
       const currentMultiplier = Math.exp(
         Math.max(0, elapsedSeconds) * 0.12
       );
@@ -717,7 +702,7 @@ app.post(
       if (currentMultiplier >= crashAt) {
         await client.query(
           `UPDATE game_sessions
-           SET status='lost', finished_at=NOW()
+           SET status='lost', finished_at=NOW(), score=0
            WHERE id=$1`,
           [sessionId]
         );
@@ -752,7 +737,6 @@ app.post(
         score,
         message: "امتیاز آزمایشی این دور ثبت شد."
       });
-
     } catch (error) {
       try {
         await client.query("ROLLBACK");
@@ -845,13 +829,13 @@ app.post(
           result: "mine",
           message: "مین پیدا شد! این دور تمام شد.",
           revealed: [...revealed, cell],
+          mines,
           score: 0
         });
       }
 
       const newRevealed = [...revealed, cell];
       const score = newRevealed.length * 100;
-
       const won = newRevealed.length === 20;
 
       await client.query(
@@ -875,4 +859,10 @@ app.post(
         success: true,
         result: won ? "won" : "safe",
         cell,
-        revealed: ne
+        revealed: newRevealed,
+        safeCount: newRevealed.length,
+        score,
+        message: won
+          ? "تبریک! تمام خانه‌های امن را پیدا کردی."
+          : "آفرین! این خانه امن بود."
+      });
