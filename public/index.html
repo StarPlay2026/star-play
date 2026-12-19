@@ -4,465 +4,205 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>STAR PLAY</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>STARX</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080b14;color:white;font-family:Tahoma,Arial}
-header{padding:18px;text-align:center;background:#10182b;border-bottom:1px solid #263653;color:#36eaff;font-size:23px;font-weight:bold}
-.wrap{max-width:620px;margin:auto;padding:14px}
-.panel{background:#111a2d;border:1px solid #263653;border-radius:17px;padding:16px;margin-bottom:14px}
-button{border:0;border-radius:11px;padding:15px;width:100%;font-size:16px;font-weight:bold;cursor:pointer;color:white;margin-top:12px;background:linear-gradient(90deg,#087cf0,#00c9ff)}
-button:disabled{opacity:.45}
-input{background:#0a1222;border:1px solid #263653;color:white;border-radius:10px;padding:13px;width:100%;font-size:16px}
-label{display:block;color:#aabbd5;font-size:12px;margin:12px 0 8px}
-.balance{background:#0a1222;border-radius:12px;padding:12px;color:#aabbd5;font-size:13px}
-.balance strong{display:block;color:#35eaff;font-size:22px;margin-top:6px}
-.top{display:flex;justify-content:space-between;gap:10px}
-.game{position:relative;height:290px;overflow:hidden;border-radius:15px;background:radial-gradient(ellipse at center,#182e4d,#080e1d 75%);border:1px solid #29456b}
-#graph{width:100%;height:100%;position:absolute;inset:0}
-.multiplier{position:absolute;top:38%;width:100%;text-align:center;font-size:55px;font-weight:bold;color:#38eaff;text-shadow:0 0 20px #00cfff;z-index:2}
-#gameStatus{position:absolute;top:61%;width:100%;text-align:center;color:#b5c5df;font-size:14px;z-index:2}
-#rocket{position:absolute;bottom:15px;right:20px;font-size:30px;z-index:3;display:none}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.field{background:#0a1222;border:1px solid #263653;color:white;border-radius:10px;padding:13px;width:100%;font-size:16px}
-#cashout{background:linear-gradient(90deg,#00a96b,#00df9a);display:none}
-.result{text-align:center;min-height:25px;color:#38eaff;font-size:14px;margin-top:12px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#0a1222;padding:13px;border-radius:11px;color:#9eafca;font-size:12px}
-.stat strong{display:block;font-size:20px;color:#39eaff;margin-top:7px}
-h3{font-size:16px;margin:4px 0 14px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:12px 5px;border-bottom:1px solid #27334a;text-align:center}
-.high{color:#39e6a0}.low{color:#ff7373}
-.note{font-size:11px;color:#8291aa;line-height:2;text-align:center}
-.message{text-align:center;color:#38eaff;font-size:13px;margin-top:12px;line-height:2}
-#gamePage{display:none}
-.giftButton{background:linear-gradient(90deg,#8b35e8,#e044d4)}
+body{margin:0;background:#090909;color:#fff;font-family:Tahoma,Arial,sans-serif}
+button{font-family:inherit;cursor:pointer;border:0}
+.app{max-width:480px;margin:auto;min-height:100vh;padding:18px 15px 95px;background:radial-gradient(ellipse at top,#300909 0%,#090909 48%)}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px;color:#ff3030;text-shadow:0 0 18px #ff1717}
+.profile{background:#1b1b1b;border:1px solid #393939;border-radius:30px;padding:9px 13px;font-size:12px}
+.hero{text-align:center;padding:22px 10px 28px}
+.hero h1{font-size:30px;margin:0 0 10px}
+.hero h1 span{color:#ff2929}
+.hero p{font-size:12px;color:#aaa;line-height:2}
+.glow{color:#ff3838;text-shadow:0 0 15px #f00}
+.wallet{background:linear-gradient(135deg,#241010,#111);border:1px solid #652020;border-radius:20px;padding:20px;margin-bottom:22px;box-shadow:0 8px 30px #000}
+.section-title{font-size:17px;font-weight:bold;margin:0 0 15px}
+.balance{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.coin{background:#171717;border:1px solid #383838;border-radius:14px;padding:15px}
+.coin small{color:#aaa;font-size:12px}
+.coin strong{display:block;font-size:23px;margin-top:10px}
+.coin .symbol{color:#ff3434;font-size:12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.btn{padding:13px;border-radius:12px;font-weight:bold;background:#e52525;color:white}
+.btn.dark{background:#222;border:1px solid #555}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.game{background:linear-gradient(145deg,#241010,#151515);border:1px solid #542020;border-radius:17px;padding:17px 12px;text-align:center}
+.game .emoji{font-size:34px}
+.game h3{margin:10px 0 6px}
+.game p{font-size:11px;color:#aaa}
+.game button{background:#e52525;color:#fff;border-radius:10px;padding:11px;width:100%;font-weight:bold}
+.panel{background:#141414;border:1px solid #333;border-radius:17px;padding:17px;margin-bottom:17px}
+.panel p{font-size:12px;color:#aaa;line-height:1.9}
+.reward{display:flex;justify-content:space-between;align-items:center}
+.reward strong{color:#ff3939}
+.history-item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #292929;font-size:12px}
+.history-item:last-child{border:0}
+.positive{color:#35d88a}
+.negative{color:#ff4747}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #333;display:flex;justify-content:space-around;padding:12px 4px;max-width:480px;margin:auto}
+.nav button{background:none;color:#aaa;font-size:11px}
+.nav button span{display:block;font-size:20px;margin-bottom:5px}
+.nav button.active{color:#ff3333}
+.modal{display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;padding:20px;z-index:5}
+.modal-box{background:#191919;border:1px solid #722020;border-radius:18px;padding:22px;width:100%;max-width:390px}
+.modal-box h3{margin-top:0}
+.modal-box input{width:100%;padding:13px;background:#090909;color:#fff;border:1px solid #444;border-radius:10px;margin:10px 0}
+.modal-box button{padding:12px;border-radius:10px;background:#e52525;color:white;width:100%;margin-top:8px}
+.close{background:#333!important}
+.notice{text-align:center;font-size:10px;color:#777;margin-top:20px;line-height:2}
+#toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#292929;border:1px solid #e33;padding:12px 18px;border-radius:12px;display:none;font-size:12px;z-index:10;white-space:nowrap}
 </style>
 </head>
 <body>
-<header>⭐ STAR PLAY ⭐</header>
+<div class="app">
+<header>
+<div class="logo">STARX 🔥</div>
+<div class="profile">⭐ STARX PLAYER</div>
+</header>
 
-<div class="wrap">
+<section class="hero">
+<h1>قدرتت رو <span>ثابت کن!</span></h1>
+<p>بازی کن، رقابت کن و امتیاز جمع کن.<br>به دنیای هیجان STARX خوش اومدی.</p>
+</section>
 
-  <section id="homePage">
-    <div class="panel" style="text-align:center;padding:28px 16px">
-      <h2 style="color:#36eaff">به STAR PLAY خوش آمدی ⭐</h2>
-      <p style="color:#aabbd5;line-height:2">
-        برای ورود به بازی، ابتدا از طریق تلگرام وارد شو.
-      </p>
-      <div class="balance">
-        موجودی توکن مجازی
-        <strong id="homeBalance">---</strong>
-      </div>
-      <div id="loginMessage" class="message">
-        در حال بررسی ورود تلگرام...
-      </div>
-      <button id="enterButton" onclick="openGame()" disabled>
-        🚀 ورود به بازی انفجار
-      </button>
-    </div>
+<section class="wallet">
+<div class="section-title">💰 کیف پول من</div>
+<div class="balance">
+<div class="coin">
+<small>موجودی TON</small>
+<strong id="ton">0.00</strong>
+<div class="symbol">TON</div>
+</div>
+<div class="coin">
+<small>موجودی Stars</small>
+<strong id="stars">1000</strong>
+<div class="symbol">⭐ STARX</div>
+</div>
+</div>
+<div class="actions">
+<button class="btn" onclick="openModal('deposit')">➕ شارژ حساب</button>
+<button class="btn dark" onclick="openModal('withdraw')">برداشت</button>
+</div>
+</section>
 
-    <div class="panel">
-      <h3>🎁 شارژ توکن</h3>
-      <p style="color:#aabbd5;font-size:13px;line-height:2">
-        کد هدیه را وارد کن و ۵۰۰۰ توکن مجازی دریافت کن.
-      </p>
-      <label for="promoCode">کد شارژ</label>
-      <input id="promoCode" placeholder="کد را وارد کن">
-      <button id="redeemButton" onclick="redeemCode()" disabled>
-        🎁 دریافت ۵۰۰۰ توکن
-      </button>
-      <div id="promoMessage" class="message"></div>
-    </div>
+<h3 class="section-title">🎮 بازی‌های STARX</h3>
+<section class="games">
+<div class="game">
+<div class="emoji">🚀</div>
+<h3>CRASH</h3>
+<p>قبل از سقوط خارج شو!</p>
+<button onclick="play('Crash')">شروع بازی</button>
+</div>
+<div class="game">
+<div class="emoji">💣</div>
+<h3>MINES</h3>
+<p>ستاره‌ها رو پیدا کن!</p>
+<button onclick="play('Mines')">شروع بازی</button>
+</div>
+</section>
 
-    <div class="panel" style="text-align:center">
-      <h3>🎁 جایزه روزانه STAR PLAY</h3>
-      <p style="color:#aabbd5;font-size:13px;line-height:2">
-        هر روز وارد شو و هدیه روزانه‌ات رو بگیر!
-      </p>
-      <button class="giftButton" id="dailyButton" onclick="claimDailyGift()" disabled>
-        🎁 دریافت جایزه روزانه
-      </button>
-      <div id="dailyMessage" class="message"></div>
-    </div>
-  </section>
+<section class="panel">
+<div class="reward">
+<div>
+<strong>🎁 جایزه روزانه</strong>
+<p>هر روز وارد شو و جایزه بگیر.</p>
+</div>
+<button class="btn" id="daily" onclick="dailyReward()">دریافت +100 ⭐</button>
+</div>
+</section>
 
-  <section id="gamePage">
-    <button onclick="goHome()" style="background:#263653">⬅ بازگشت به صفحه اصلی</button>
+<section class="panel">
+<h3 class="section-title">👥 دعوت دوستان</h3>
+<p>دوستانت رو دعوت کن و از امکانات طرح معرفی STARX استفاده کن.</p>
+<button class="btn" style="width:100%" onclick="invite()">اشتراک‌گذاری لینک دعوت</button>
+</section>
 
-    <div class="panel top">
-      <div class="balance">
-        موجودی مجازی
-        <strong id="balance">0</strong>
-      </div>
-      <div class="balance">
-        آخرین برداشت
-        <strong id="lastWin">---</strong>
-      </div>
-    </div>
+<section class="panel">
+<h3 class="section-title">📜 تاریخچه فعالیت</h3>
+<div id="history"><div class="history-item"><span>خوش آمدی به STARX</span><span class="positive">شروع</span></div></div>
+</section>
 
-    <div class="panel">
-      <div class="game">
-        <canvas id="graph"></canvas>
-        <div class="multiplier" id="multiplier">1.00x</div>
-        <div id="gameStatus">برای شروع آماده‌ای؟</div>
-        <div id="rocket">🚀</div>
-      </div>
-
-      <div class="controls">
-        <div>
-          <label for="bet">مبلغ شرط مجازی</label>
-          <input class="field" id="bet" type="number" min="1" step="1" value="10">
-        </div>
-        <div>
-          <label>ضریب شروع</label>
-          <div class="field">1.00x</div>
-        </div>
-      </div>
-
-      <button id="start" onclick="startGame()">🚀 شروع بازی</button>
-      <button id="cashout" onclick="cashOut()">💰 برداشت</button>
-      <div class="result" id="result"></div>
-    </div>
-
-    <div class="panel">
-      <h3>📊 آمار بازی</h3>
-      <div class="stats">
-        <div class="stat">تعداد بازی‌ها<strong id="games">0</strong></div>
-        <div class="stat">بردهای مجازی<strong id="wins">0</strong></div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h3>📜 تاریخچه ضرایب</h3>
-      <table>
-        <thead><tr><th>شماره</th><th>ضریب</th><th>وضعیت</th></tr></thead>
-        <tbody id="history">
-          <tr><td colspan="3">هنوز بازی‌ای انجام نشده</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <p class="note">
-    STAR PLAY نسخه نمایشی است. توکن‌ها و شرط‌ها مجازی هستند.
-    هیچ پول واقعی، پرداخت یا جایزه نقدی وجود ندارد.
-  </p>
+<div class="notice">نسخه آزمایشی STARX<br>پرداخت، برداشت و بازی با پول واقعی هنوز فعال نیستند.</div>
 </div>
 
+<nav class="nav">
+<button class="active" onclick="showToast('صفحه اصلی')"><span>🏠</span>خانه</button>
+<button onclick="document.querySelector('.games').scrollIntoView({behavior:'smooth'})"><span>🎮</span>بازی‌ها</button>
+<button onclick="document.querySelector('.wallet').scrollIntoView({behavior:'smooth'})"><span>💰</span>کیف پول</button>
+<button onclick="document.querySelector('.panel:nth-of-type(3)').scrollIntoView({behavior:'smooth'})"><span>👤</span>دعوت</button>
+</nav>
+
+<div class="modal" id="modal">
+<div class="modal-box">
+<h3 id="modalTitle">شارژ حساب</h3>
+<p id="modalDesc" style="font-size:12px;color:#aaa"></p>
+<input id="amount" type="number" placeholder="مقدار را وارد کن">
+<div id="paymentOptions">
+<button onclick="showToast('اتصال پرداخت TON در مرحله بعد انجام می‌شود')">شارژ با TON</button>
+<button onclick="showToast('اتصال پرداخت Telegram Stars در مرحله بعد انجام می‌شود')">شارژ با Telegram Stars</button>
+</div>
+<button class="close" onclick="closeModal()">بستن</button>
+</div>
+</div>
+<div id="toast"></div>
+
 <script>
-const $ = id => document.getElementById(id);
-const tg = window.Telegram?.WebApp;
-
-let initData = "";
-let telegramUser = null;
-let balance = 0;
-let running = false;
-let current = 1;
-let crash = 0;
-let timer = null;
-let startTime = 0;
-let betAmount = 0;
-let games = Number(localStorage.getItem("sp_games")) || 0;
-let wins = Number(localStorage.getItem("sp_wins")) || 0;
-let history = JSON.parse(localStorage.getItem("sp_history") || "[]");
-
-function headers() {
-  return {
-    "Content-Type": "application/json",
-    "x-telegram-init-data": initData
-  };
+let stars=1000;
+let ton=0;
+let historyItems=[];
+function update(){
+document.getElementById('stars').textContent=stars.toLocaleString('en-US');
+document.getElementById('ton').textContent=ton.toFixed(2);
 }
-
-async function initialize() {
-  if (!tg || !tg.initData) {
-    $("loginMessage").textContent =
-      "برای ورود، سایت را از دکمه ربات تلگرام باز کن.";
-    return;
-  }
-
-  tg.ready();
-  tg.expand();
-  initData = tg.initData;
-  telegramUser = tg.initDataUnsafe?.user;
-
-  try {
-    const response = await fetch("/api/me", {
-      headers: headers()
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) throw new Error(data.error || "ورود ناموفق بود.");
-
-    balance = Number(data.user.balance);
-    updateStats();
-
-    $("homeBalance").textContent = balance.toLocaleString("fa-IR");
-    $("loginMessage").textContent =
-      "خوش آمدی " + (telegramUser?.first_name || "بازیکن") + " ⭐";
-
-    $("enterButton").disabled = false;
-    $("redeemButton").disabled = false;
-    $("dailyButton").disabled = false;
-  } catch (error) {
-    $("loginMessage").textContent = error.message;
-  }
+function showToast(message){
+let t=document.getElementById('toast');
+t.textContent=message;t.style.display='block';
+setTimeout(()=>t.style.display='none',2600);
 }
-
-async function redeemCode() {
-  const code = $("promoCode").value.trim();
-
-  if (!code) {
-    $("promoMessage").textContent = "کد شارژ را وارد کن.";
-    return;
-  }
-
-  $("redeemButton").disabled = true;
-  $("promoMessage").textContent = "در حال بررسی کد...";
-
-  try {
-    const response = await fetch("/api/redeem", {
-      method: "POST",
-      headers: headers(),
-      body: JSON.stringify({ code })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) throw new Error(data.error || "خطا در شارژ");
-
-    balance = Number(data.balance);
-    updateStats();
-    $("homeBalance").textContent = balance.toLocaleString("fa-IR");
-    $("promoMessage").textContent = "🎉 " + data.message;
-    $("promoCode").value = "";
-  } catch (error) {
-    $("promoMessage").textContent = error.message;
-  } finally {
-    $("redeemButton").disabled = false;
-  }
+function addHistory(title,result,positive=true){
+let div=document.createElement('div');
+div.className='history-item';
+let a=document.createElement('span');a.textContent=title;
+let b=document.createElement('span');b.textContent=result;b.className=positive?'positive':'negative';
+div.append(a,b);
+document.getElementById('history').prepend(div);
 }
-
-function claimDailyGift() {
-  const today = new Date().toISOString().slice(0, 10);
-  const lastClaim = localStorage.getItem("sp_daily_gift");
-
-  if (lastClaim === today) {
-    $("dailyMessage").textContent = "❤️ جایزه امروزت رو قبلاً گرفتی!";
-    return;
-  }
-
-  localStorage.setItem("sp_daily_gift", today);
-  balance += 100;
-  updateStats();
-
-  $("dailyMessage").textContent =
-    "🎉 تبریک! ۱۰۰ توکن نمایشی دریافت کردی.";
-  $("dailyButton").disabled = true;
+function dailyReward(){
+if(localStorage.getItem('starxDaily')===new Date().toDateString()){
+showToast('جایزه امروز رو قبلاً گرفتی!');
+return;
 }
-
-function openGame() {
-  if (!initData) return;
-  $("homePage").style.display = "none";
-  $("gamePage").style.display = "block";
-  resizeCanvas();
+stars+=100;
+localStorage.setItem('starxDaily',new Date().toDateString());
+update();
+document.getElementById('daily').textContent='دریافت شد ✓';
+addHistory('جایزه روزانه','+100 ⭐');
+showToast('100 امتیاز آزمایشی دریافت کردی!');
 }
-
-function goHome() {
-  if (running) return;
-  $("gamePage").style.display = "none";
-  $("homePage").style.display = "block";
-  $("homeBalance").textContent = balance.toLocaleString("fa-IR");
+function play(name){
+showToast('بازی '+name+' هنوز آزمایشی است.');
 }
-
-function save() {
-  localStorage.setItem("sp_games", games);
-  localStorage.setItem("sp_wins", wins);
-  localStorage.setItem("sp_history", JSON.stringify(history));
+function openModal(type){
+document.getElementById('modal').style.display='flex';
+document.getElementById('modalTitle').textContent=type==='deposit'?'شارژ حساب':'درخواست برداشت';
+document.getElementById('modalDesc').textContent=type==='deposit'?'روش شارژ را انتخاب کن.':'برداشت واقعی در نسخه بعدی فعال می‌شود.';
+document.getElementById('paymentOptions').style.display=type==='deposit'?'block':'none';
 }
-
-function updateStats() {
-  $("balance").textContent = balance.toFixed(2);
-  $("games").textContent = games;
-  $("wins").textContent = wins;
-  $("lastWin").textContent = localStorage.getItem("sp_lastwin") || "---";
-  $("homeBalance").textContent = balance.toLocaleString("fa-IR");
+function closeModal(){document.getElementById('modal').style.display='none'}
+function invite(){
+let link='https://t.me/StarPlayDemoBot';
+if(navigator.share){navigator.share({title:'STARX',text:'بیا STARX رو امتحان کن!',url:link})}
+else if(navigator.clipboard){navigator.clipboard.writeText(link).then(()=>showToast('لینک کپی شد'))}
+else showToast(link);
 }
-
-const canvas = $("graph");
-const ctx = canvas.getContext("2d");
-let points = [];
-
-function resizeCanvas() {
-  const rect = canvas.getBoundingClientRect();
-  if (!rect.width) return;
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = rect.width * dpr;
-  canvas.height = rect.height * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawGraph();
+let today=new Date().toDateString();
+if(localStorage.getItem('starxDaily')===today){
+document.getElementById('daily').textContent='دریافت شد ✓';
 }
-
-function drawGraph() {
-  const w = canvas.clientWidth;
-  const h = canvas.clientHeight;
-  if (!w || !h) return;
-
-  ctx.clearRect(0, 0, w, h);
-  ctx.strokeStyle = "rgba(100,160,220,.10)";
-
-  for (let x = 0; x < w; x += 35) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-  }
-  for (let y = 0; y < h; y += 35) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-  }
-
-  if (points.length < 2) return;
-
-  ctx.beginPath();
-  points.forEach((p, i) => {
-    const x = 20 + (i / Math.max(points.length - 1, 1)) * (w - 45);
-    const y = h - 20 - p.y * (h - 55);
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  });
-
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "#28dfff";
-  ctx.shadowColor = "#00cfff";
-  ctx.shadowBlur = 12;
-  ctx.stroke();
-  ctx.shadowBlur = 0;
-}
-
-function renderHistory() {
-  $("history").innerHTML = history.slice(0, 15).map((item, i) => `
-    <tr>
-      <td>${i + 1}</td>
-      <td class="${item.value >= 1.8 ? "high" : "low"}">${item.value.toFixed(2)}x</td>
-      <td class="${item.win ? "high" : "low"}">${item.win ? "برد" : "انفجار"}</td>
-    </tr>
-  `).join("") || '<tr><td colspan="3">هنوز بازی‌ای انجام نشده</td></tr>';
-}
-
-function addHistory(value, win) {
-  history.unshift({ value, win });
-  history = history.slice(0, 50);
-  save();
-  renderHistory();
-}
-
-function startGame() {
-  if (running) return;
-
-  const amount = Number($("bet").value);
-
-  if (!Number.isFinite(amount) || amount <= 0 ||
-      !Number.isInteger(amount) || amount > balance) {
-    $("result").textContent = "مبلغ شرط مجازی معتبر نیست.";
-    return;
-  }
-
-  betAmount = amount;
-  balance -= betAmount;
-  updateStats();
-
-  current = 1;
-  crash = 1.15 + Math.random() * 7;
-  points = [{ y: 0.03 }];
-  running = true;
-  startTime = performance.now();
-
-  $("result").textContent = "";
-  $("multiplier").textContent = "1.00x";
-  $("multiplier").style.color = "#38eaff";
-  $("gameStatus").textContent = "ضریب در حال افزایش است...";
-  $("rocket").style.display = "block";
-  $("start").disabled = true;
-  $("cashout").style.display = "block";
-
-  timer = setInterval(tick, 50);
-}
-
-function tick() {
-  if (!running) return;
-
-  const elapsed = (performance.now() - startTime) / 1000;
-  current = Math.exp(elapsed * 0.23);
-
-  if (current >= crash) {
-    current = crash;
-    finishCrash();
-    return;
-  }
-
-  $("multiplier").textContent = current.toFixed(2) + "x";
-  points.push({
-    y: Math.min(0.92, Math.log(current + 0.1) / Math.log(9))
-  });
-
-  if (points.length > 100) points.shift();
-
-  drawGraph();
-  $("rocket").style.transform =
-    `translate(${Math.min(190, elapsed * 20)}px,-${Math.min(110, elapsed * 12)}px)`;
-}
-
-function cashOut() {
-  if (!running) return;
-
-  clearInterval(timer);
-  running = false;
-
-  const prize = betAmount * current;
-  balance += prize;
-  games++;
-  wins++;
-
-  localStorage.setItem("sp_lastwin", current.toFixed(2) + "x");
-  addHistory(current, true);
-  updateStats();
-
-  $("multiplier").textContent = current.toFixed(2) + "x";
-  $("multiplier").style.color = "#38e6a0";
-  $("gameStatus").textContent = "برد مجازی! برداشت موفق";
-  $("result").textContent =
-    "برد مجازی: " + prize.toFixed(2) + " | ضریب: " + current.toFixed(2) + "x";
-
-  endButtons();
-}
-
-function finishCrash() {
-  clearInterval(timer);
-  running = false;
-  games++;
-
-  addHistory(crash, false);
-  updateStats();
-
-  $("multiplier").textContent = crash.toFixed(2) + "x";
-  $("multiplier").style.color = "#ff6262";
-  $("gameStatus").textContent = "💥 انفجار شد!";
-  $("result").textContent = "این دور به انفجار رسید. شرط مجازی از دست رفت.";
-  $("rocket").style.display = "none";
-
-  endButtons();
-}
-
-function endButtons() {
-  $("start").disabled = false;
-  $("start").textContent = "بازی دوباره";
-  $("cashout").style.display = "none";
-}
-
-window.addEventListener("resize", resizeCanvas);
-
-renderHistory();
-initialize();
+update();
 </script>
 </body>
 </html>
