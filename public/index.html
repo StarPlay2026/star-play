@@ -3,364 +3,151 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>STAR PLAY</title>
-
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080b16;color:white;
+ font-family:Tahoma,Arial,sans-serif;
+ text-align:center
 }
-
-body {
-  margin: 0;
-  background: #080812;
-  color: #fff;
-  font-family: Tahoma, Arial, sans-serif;
+header{
+ padding:22px;background:#10172b;
+ border-bottom:1px solid #26365d;
+ color:#36e6ff;font-size:25px;font-weight:bold
 }
-
-main {
-  max-width: 760px;
-  margin: auto;
-  padding: 22px 14px 40px;
+.container{max-width:650px;margin:auto;padding:16px}
+.card{
+ background:#111a30;border:1px solid #26395e;
+ border-radius:17px;padding:20px;margin:15px 0;
+ box-shadow:0 0 20px #0005
 }
-
-h1 {
-  text-align: center;
-  color: #c7a6ff;
-  font-size: 32px;
-  letter-spacing: 3px;
-  text-shadow: 0 0 20px #8b50ff;
+.game{
+ height:260px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ background:radial-gradient(circle,#172b4d,#090e1d);
+ border-radius:15px
 }
-
-.subtitle {
-  text-align: center;
-  color: #aaa2bd;
-  font-size: 13px;
-  margin-bottom: 25px;
+#multiplier{
+ font-size:55px;font-weight:bold;color:#35edff;
+ text-shadow:0 0 20px #00d9ff
 }
-
-.panel {
-  background: #151326;
-  border: 1px solid #342956;
-  border-radius: 17px;
-  padding: 16px;
-  margin: 14px 0;
-  box-shadow: 0 8px 30px #0005;
+#status{color:#aab8d5;margin-top:12px}
+button{
+ width:100%;padding:16px;border:0;border-radius:12px;
+ background:linear-gradient(90deg,#00c9ff,#4265ff);
+ color:white;font-size:18px;font-weight:bold;
+ margin-top:15px;cursor:pointer
 }
-
-h2 {
-  font-size: 17px;
-  color: #d8c5ff;
-  margin-top: 0;
+button:disabled{opacity:.5}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{
+ background:#0b1224;padding:15px;border-radius:12px
 }
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.stat {
-  background: #0d0c19;
-  border-radius: 12px;
-  padding: 13px 5px;
-  text-align: center;
-}
-
-.stat b {
-  display: block;
-  font-size: 22px;
-  color: #d9c5ff;
-  margin-bottom: 6px;
-}
-
-.stat span {
-  font-size: 11px;
-  color: #aaa2bd;
-}
-
-#status {
-  text-align: center;
-  color: #aaa2bd;
-  font-size: 12px;
-  margin-top: 13px;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-
-th, td {
-  text-align: center;
-  padding: 12px 4px;
-  border-bottom: 1px solid #302943;
-}
-
-th {
-  color: #aaa2bd;
-  font-weight: normal;
-}
-
-.high {
-  color: #48e6a0;
-  font-weight: bold;
-}
-
-.low {
-  color: #ff718b;
-  font-weight: bold;
-}
-
-.controls {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 16px;
-}
-
-button {
-  border: 0;
-  border-radius: 10px;
-  padding: 11px 16px;
-  background: #7650c9;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: .4;
-}
-
-.note {
-  color: #b9b2c8;
-  font-size: 12px;
-  line-height: 2;
-}
-
-@media(max-width:420px) {
-  table {
-    font-size: 10px;
-  }
-
-  th, td {
-    padding: 10px 2px;
-  }
-}
+.stat strong{display:block;color:#35eaff;font-size:23px;margin-top:8px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;border-bottom:1px solid #29334b}
+.high{color:#36e6a0}
+.low{color:#ff7373}
+.small{font-size:12px;color:#8593ad;line-height:2}
 </style>
 </head>
-
 <body>
-<main>
 
-<h1>STAR PLAY</h1>
-<div class="subtitle">نمایشگر آزمایشی ضرایب ⭐</div>
+<header>⭐ STAR PLAY ⭐</header>
 
-<section class="panel">
-  <h2>آمار امروز</h2>
+<div class="container">
 
-  <div class="stats">
-    <div class="stat">
-      <b id="total">۰</b>
-      <span>کل دست‌ها</span>
-    </div>
+<div class="card">
+<h2>🚀 بازی انفجار</h2>
+<div class="game">
+<div id="multiplier">1.00x</div>
+<div id="status">برای شروع بازی دکمه را بزن</div>
+</div>
+<button id="start" onclick="startGame()">شروع بازی</button>
+<p class="small">این بازی کاملاً نمایشی است و پول واقعی یا شرط‌بندی ندارد.</p>
+</div>
 
-    <div class="stat">
-      <b id="high">۰</b>
-      <span>بالای ۱.۸۰</span>
-    </div>
+<div class="card">
+<h3>📊 آمار امروز</h3>
+<div class="stats">
+<div class="stat">تعداد ضرایب<strong id="total">0</strong></div>
+<div class="stat">ضریب آخر<strong id="last">---</strong></div>
+</div>
+</div>
 
-    <div class="stat">
-      <b id="low">۰</b>
-      <span>زیر ۱.۸۰</span>
-    </div>
-  </div>
+<div class="card">
+<h3>📜 تاریخچه ضرایب</h3>
+<table>
+<thead><tr><th>شماره</th><th>ضریب</th><th>نتیجه</th></tr></thead>
+<tbody id="history">
+<tr><td colspan="3">در حال دریافت اطلاعات...</td></tr>
+</tbody>
+</table>
+</div>
 
-  <div id="status">در حال اتصال به سرور...</div>
-</section>
-
-<section class="panel">
-  <h2>تاریخچه ضرایب</h2>
-
-  <p class="note">
-    تمام نتایج ثبت‌شده در سرور در این قسمت قابل مشاهده هستند.
-    برای دیدن دست‌های قدیمی‌تر از دکمه پایین استفاده کن.
-  </p>
-
-  <table>
-    <thead>
-      <tr>
-        <th>شماره</th>
-        <th>ضریب</th>
-        <th>نتیجه</th>
-        <th>تاریخ و ساعت</th>
-      </tr>
-    </thead>
-
-    <tbody id="history">
-      <tr>
-        <td colspan="4">در حال بارگذاری...</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <div class="controls">
-    <button id="older">دست‌های قدیمی‌تر</button>
-    <button id="newer" disabled>جدیدتر</button>
-  </div>
-</section>
-
-<section class="panel note">
-  <strong>توجه:</strong>
-  STAR PLAY در این نسخه فقط یک شبیه‌ساز سرگرمی است.
-  ضرایب نمایشی هستند و امتیاز نقدی، شرط‌بندی،
-  پرداخت یا برداشت واقعی وجود ندارد.
-  تاریخچه نتایج، ضریب دست بعدی را پیش‌بینی نمی‌کند.
-</section>
-
-</main>
+</div>
 
 <script>
-let offset = 0;
-const pageSize = 30;
+let running=false;
+let timer=null;
+let current=1;
 
-function fa(number) {
-  return Number(number).toLocaleString("fa-IR");
+async function loadHistory(){
+ try{
+  const r=await fetch('/api/rounds?limit=20');
+  const data=await r.json();
+  const rows=Array.isArray(data)?data:(data.rounds||[]);
+  document.getElementById('total').textContent=rows.length;
+  if(rows.length){
+   document.getElementById('last').textContent=
+    Number(rows[0].multiplier).toFixed(2)+'x';
+  }
+  document.getElementById('history').innerHTML=rows.map((x,i)=>{
+   const m=Number(x.multiplier);
+   return `<tr>
+    <td>${x.day_number||i+1}</td>
+    <td class="${m>=1.8?'high':'low'}">${m.toFixed(2)}x</td>
+    <td>${m>=1.8?'بالا':'پایین'}</td>
+   </tr>`;
+  }).join('')||'<tr><td colspan="3">هنوز نتیجه‌ای ثبت نشده</td></tr>';
+ }catch(e){
+  document.getElementById('history').innerHTML=
+  '<tr><td colspan="3">دریافت تاریخچه ناموفق بود</td></tr>';
+ }
 }
 
-async function loadStats() {
-  const response = await fetch("/api/stats");
+function startGame(){
+ if(running)return;
+ running=true;
+ current=1;
+ const button=document.getElementById('start');
+ const display=document.getElementById('multiplier');
+ const status=document.getElementById('status');
+ button.disabled=true;
+ button.textContent='بازی در حال اجراست...';
+ status.textContent='🚀 ضریب در حال افزایش است';
 
-  if (!response.ok) {
-    throw new Error("خطا در دریافت آمار");
+ const crash=1.2+Math.random()*5;
+ timer=setInterval(()=>{
+  current+=0.02+current*0.008;
+  display.textContent=current.toFixed(2)+'x';
+  if(current>=crash){
+   clearInterval(timer);
+   running=false;
+   display.textContent=crash.toFixed(2)+'x';
+   display.style.color='#ff6464';
+   status.textContent='💥 انفجار شد!';
+   button.disabled=false;
+   button.textContent='بازی دوباره';
+   setTimeout(()=>display.style.color='#35edff',1500);
   }
-
-  const data = await response.json();
-
-  document.getElementById("total").textContent =
-    fa(data.total);
-
-  document.getElementById("high").textContent =
-    fa(data.high);
-
-  document.getElementById("low").textContent =
-    fa(data.low);
-
-  document.getElementById("status").textContent =
-    "تاریخ UTC: " + data.day +
-    " | هدف روزانه: " + fa(data.dailyTarget) + " دست";
+ },100);
 }
 
-async function loadHistory() {
-  const response = await fetch(
-    "/api/rounds?limit=" + pageSize +
-    "&offset=" + offset
-  );
-
-  if (!response.ok) {
-    throw new Error("خطا در دریافت تاریخچه");
-  }
-
-  const data = await response.json();
-  const body = document.getElementById("history");
-
-  body.replaceChildren();
-
-  if (!data.rounds.length) {
-    const row = document.createElement("tr");
-    const cell = document.createElement("td");
-
-    cell.colSpan = 4;
-    cell.textContent = "هنوز دستی ثبت نشده است.";
-
-    row.appendChild(cell);
-    body.appendChild(row);
-  }
-
-  data.rounds.forEach(item => {
-    const row = document.createElement("tr");
-
-    const number = document.createElement("td");
-    number.textContent = fa(item.day_number);
-
-    const multiplier = document.createElement("td");
-    multiplier.textContent =
-      Number(item.multiplier).toFixed(2) + "x";
-
-    const result = document.createElement("td");
-
-    const isHigh = item.result_group === "HIGH";
-
-    multiplier.className = isHigh ? "high" : "low";
-    result.className = isHigh ? "high" : "low";
-
-    result.textContent = isHigh
-      ? "بالای ۱.۸۰"
-      : "زیر ۱.۸۰";
-
-    const date = document.createElement("td");
-    date.textContent =
-      new Date(item.created_at).toLocaleString("fa-IR");
-
-    row.append(number, multiplier, result, date);
-    body.appendChild(row);
-  });
-
-  document.getElementById("older").disabled =
-    offset + pageSize >= data.total;
-
-  document.getElementById("newer").disabled =
-    offset === 0;
-}
-
-document.getElementById("older").onclick = async () => {
-  offset += pageSize;
-
-  try {
-    await loadHistory();
-  } catch (error) {
-    showError();
-  }
-};
-
-document.getElementById("newer").onclick = async () => {
-  offset = Math.max(0, offset - pageSize);
-
-  try {
-    await loadHistory();
-  } catch (error) {
-    showError();
-  }
-};
-
-function showError() {
-  document.getElementById("status").textContent =
-    "ارتباط با سرور برقرار نشد. دوباره تلاش کن.";
-}
-
-async function refresh() {
-  try {
-    await Promise.all([
-      loadStats(),
-      loadHistory()
-    ]);
-  } catch (error) {
-    showError();
-  }
-}
-
-refresh();
-
-setInterval(() => {
-  loadStats().catch(() => {});
-
-  if (offset === 0) {
-    loadHistory().catch(() => {});
-  }
-}, 10000);
+loadHistory();
+setInterval(loadHistory,10000);
 </script>
-
 </body>
 </html>
