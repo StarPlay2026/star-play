@@ -1,17 +1,22 @@
 
+require("dotenv").config();
+
 const express = require("express");
 const { Pool } = require("pg");
 const TelegramBot = require("node-telegram-bot-api");
 const crypto = require("crypto");
 
 const app = express();
-app.use(express.json());
+
+app.use(express.json({ limit: "20kb" }));
 app.use(express.static("public"));
 
 const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const WEBAPP_URL =
   process.env.WEBAPP_URL || "https://star-play.onrender.com";
+
+const ADMIN_TELEGRAM_ID = process.env.ADMIN_TELEGRAM_ID;
 
 if (!process.env.DATABASE_URL) {
   console.error("DATABASE_URL تنظیم نشده است!");
@@ -56,9 +61,22 @@ async function setupDatabase() {
       UNIQUE(telegram_id, code)
     )
   `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS transactions (
+      id BIGSERIAL PRIMARY KEY,
+      telegram_id BIGINT NOT NULL REFERENCES users(telegram_id),
+      type TEXT NOT NULL,
+      amount BIGINT NOT NULL,
+      description TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+
+  console.log("Database tables ready.");
 }
 
-// ---------- TELEGRAM LOGIN SECURITY ----------
+// ---------- TELEGRAM SECURITY ----------
 
 function verifyTelegramData(initData) {
   if (!BOT_TOKEN || !initData) return null;
@@ -70,7 +88,11 @@ function verifyTelegramData(initData) {
 
   const authDate = Number(params.get("auth_date"));
 
-  if (!authDate || Date.now() / 1000 - authDate > 86400) {
+  if (
+    !authDate ||
+    authDate > Date.now() / 1000 + 60 ||
+    Date.now() / 1000 - authDate > 86400
+  ) {
     return null;
   }
 
@@ -91,17 +113,17 @@ function verifyTelegramData(initData) {
     .update(dataCheckString)
     .digest("hex");
 
-  const a = Buffer.from(calculatedHash, "hex");
-  const b = Buffer.from(hash, "hex");
-
-  if (
-    a.length !== b.length ||
-    !crypto.timingSafeEqual(a, b)
-  ) {
-    return null;
-  }
-
   try {
+    const a = Buffer.from(calculatedHash, "hex");
+    const b = Buffer.from(hash, "hex");
+
+    if (
+      a.length !== b.length ||
+      !crypto.timingSafeEqual(a, b)
+    ) {
+      return null;
+    }
+
     const user = JSON.parse(params.get("user") || "{}");
 
     if (!user.id) return null;
@@ -111,6 +133,8 @@ function verifyTelegramData(initData) {
     return null;
   }
 }
+
+// ---------- USER AUTH ----------
 
 async function telegramAuth(req, res, next) {
   try {
@@ -128,15 +152,40 @@ async function telegramAuth(req, res, next) {
        VALUES ($1, $2)
        ON CONFLICT (telegram_id)
        DO UPDATE SET username = EXCLUDED.username`,
-      [user.id, user.username || null]
+      [String(user.id), user.username || null]
     );
 
     req.telegramUser = user;
+
     next();
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "خطای سرور" });
+    console.error("Telegram auth error:", error);
+
+    res.status(500).json({
+      error: "خطای احراز هویت"
+    });
   }
+}
+
+// ---------- ADMIN AUTH ----------
+
+function adminAuth(req, res, next) {
+  if (!ADMIN_TELEGRAM_ID) {
+    return res.status(503).json({
+      error: "شناسه مدیر در سرور تنظیم نشده است."
+    });
+  }
+
+  if (
+    String(req.telegramUser.id) !==
+    String(ADMIN_TELEGRAM_ID)
+  ) {
+    return res.status(403).json({
+      error: "شما دسترسی مدیریت ندارید."
+    });
+  }
+
+  next();
 }
 
 // ---------- DAILY RESULTS ----------
@@ -173,11 +222,14 @@ async function generateRounds() {
 
   const due = Math.min(
     2000,
-    Math.floor((now.getTime() - midnight.getTime()) / 43200) + 1
+    Math.floor(
+      (now.getTime() - midnight.getTime()) / 43200
+    ) + 1
   );
 
   const saved = await pool.query(
-    "SELECT COALESCE(MAX(day_number),0)::int AS last FROM rounds WHERE day_key=$1",
+    `SELECT COALESCE(MAX(day_number),0)::int AS last
+     FROM rounds WHERE day_key=$1`,
     [day]
   );
 
@@ -202,12 +254,18 @@ async function generateRounds() {
        (day_key, day_number, multiplier, result_group, created_at)
        VALUES ($1,$2,$3,$4,$5)
        ON CONFLICT (day_key, day_number) DO NOTHING`,
-      [day, n, multiplier.toFixed(2), group, createdAt]
+      [
+        day,
+        n,
+        multiplier.toFixed(2),
+        group,
+        createdAt
+      ]
     );
   }
 }
 
-// ---------- OLD STATS AND HISTORY ----------
+// ---------- PUBLIC STATS ----------
 
 app.get("/api/stats", async (req, res) => {
   try {
@@ -216,8 +274,12 @@ app.get("/api/stats", async (req, res) => {
     const result = await pool.query(`
       SELECT
         COUNT(*)::int AS total,
-        COUNT(*) FILTER (WHERE result_group='HIGH')::int AS high,
-        COUNT(*) FILTER (WHERE result_group='LOW')::int AS low
+        COUNT(*) FILTER (
+          WHERE result_group='HIGH'
+        )::int AS high,
+        COUNT(*) FILTER (
+          WHERE result_group='LOW'
+        )::int AS low
       FROM rounds
       WHERE day_key=$1
     `, [day]);
@@ -229,9 +291,13 @@ app.get("/api/stats", async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Database error" });
+    res.status(500).json({
+      error: "Database error"
+    });
   }
 });
+
+// ---------- ROUNDS HISTORY ----------
 
 app.get("/api/rounds", async (req, res) => {
   try {
@@ -240,7 +306,10 @@ app.get("/api/rounds", async (req, res) => {
       Math.max(1, Number(req.query.limit) || 30)
     );
 
-    const offset = Math.max(0, Number(req.query.offset) || 0);
+    const offset = Math.max(
+      0,
+      Number(req.query.offset) || 0
+    );
 
     const result = await pool.query(`
       SELECT *
@@ -259,7 +328,9 @@ app.get("/api/rounds", async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "History error" });
+    res.status(500).json({
+      error: "History error"
+    });
   }
 });
 
@@ -268,24 +339,33 @@ app.get("/api/rounds", async (req, res) => {
 app.get("/api/me", telegramAuth, async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT telegram_id, username, balance FROM users WHERE telegram_id=$1",
-      [req.telegramUser.id]
+      `SELECT telegram_id, username, balance
+       FROM users WHERE telegram_id=$1`,
+      [String(req.telegramUser.id)]
     );
 
-    res.json({ user: result.rows[0] });
+    res.json({
+      user: result.rows[0]
+    });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "خطای دریافت موجودی" });
+    res.status(500).json({
+      error: "خطای دریافت موجودی"
+    });
   }
 });
 
-// ---------- FILOO PROMO CODE ----------
+// ---------- PROMO CODE ----------
 
 app.post("/api/redeem", telegramAuth, async (req, res) => {
-  const code = String(req.body.code || "").trim().toUpperCase();
+  const code = String(
+    req.body.code || ""
+  ).trim().toUpperCase();
 
   if (code !== "FILOO") {
-    return res.status(400).json({ error: "کد واردشده معتبر نیست." });
+    return res.status(400).json({
+      error: "کد واردشده معتبر نیست."
+    });
   }
 
   const client = await pool.connect();
@@ -293,36 +373,43 @@ app.post("/api/redeem", telegramAuth, async (req, res) => {
   try {
     await client.query("BEGIN");
 
-    // جلوگیری از عبور هم‌زمان درخواست‌ها از سقف ۱۰۰۰ نفر
-    await client.query("SELECT pg_advisory_xact_lock(717388304)");
+    await client.query(
+      "SELECT pg_advisory_xact_lock(717388304)"
+    );
 
     const alreadyUsed = await client.query(
-      "SELECT id FROM promo_claims WHERE telegram_id=$1 AND code=$2",
-      [req.telegramUser.id, "FILOO"]
+      `SELECT id FROM promo_claims
+       WHERE telegram_id=$1 AND code=$2`,
+      [String(req.telegramUser.id), "FILOO"]
     );
 
     if (alreadyUsed.rowCount > 0) {
       await client.query("ROLLBACK");
+
       return res.status(409).json({
         error: "شما قبلاً از این کد استفاده کرده‌اید."
       });
     }
 
     const count = await client.query(
-      "SELECT COUNT(*)::int AS total FROM promo_claims WHERE code=$1",
+      `SELECT COUNT(*)::int AS total
+       FROM promo_claims WHERE code=$1`,
       ["FILOO"]
     );
 
     if (count.rows[0].total >= 1000) {
       await client.query("ROLLBACK");
+
       return res.status(410).json({
         error: "ظرفیت ۱۰۰۰ نفری کد تمام شده است."
       });
     }
 
     await client.query(
-      "INSERT INTO promo_claims (telegram_id, code) VALUES ($1,$2)",
-      [req.telegramUser.id, "FILOO"]
+      `INSERT INTO promo_claims
+       (telegram_id, code)
+       VALUES ($1,$2)`,
+      [String(req.telegramUser.id), "FILOO"]
     );
 
     const updated = await client.query(
@@ -330,35 +417,161 @@ app.post("/api/redeem", telegramAuth, async (req, res) => {
        SET balance = balance + 5000
        WHERE telegram_id=$1
        RETURNING balance`,
-      [req.telegramUser.id]
+      [String(req.telegramUser.id)]
+    );
+
+    await client.query(
+      `INSERT INTO transactions
+       (telegram_id, type, amount, description)
+       VALUES ($1,$2,$3,$4)`,
+      [
+        String(req.telegramUser.id),
+        "PROMO",
+        5000,
+        "کد هدیه FILOO - امتیاز آزمایشی"
+      ]
     );
 
     await client.query("COMMIT");
 
     res.json({
       success: true,
-      message: "۵۰۰۰ توکن به حساب شما اضافه شد.",
+      message: "۵۰۰۰ امتیاز آزمایشی اضافه شد.",
       balance: updated.rows[0].balance
     });
+
   } catch (error) {
     await client.query("ROLLBACK");
+
     console.error(error);
-    res.status(500).json({ error: "خطای شارژ حساب" });
+
+    res.status(500).json({
+      error: "خطای شارژ حساب"
+    });
   } finally {
     client.release();
   }
 });
 
+// ---------- ADMIN SUMMARY ----------
+
+app.get(
+  "/api/admin/summary",
+  telegramAuth,
+  adminAuth,
+  async (req, res) => {
+    try {
+      const users = await pool.query(`
+        SELECT
+          COUNT(*)::int AS total_users,
+          COALESCE(SUM(balance),0)::text AS total_balance
+        FROM users
+      `);
+
+      const transactions = await pool.query(`
+        SELECT COUNT(*)::int AS total_transactions
+        FROM transactions
+      `);
+
+      res.json({
+        users: users.rows[0].total_users,
+        balance: users.rows[0].total_balance,
+        transactions:
+          transactions.rows[0].total_transactions
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        error: "خطای دریافت آمار"
+      });
+    }
+  }
+);
+
+// ---------- ADMIN USERS ----------
+
+app.get(
+  "/api/admin/users",
+  telegramAuth,
+  adminAuth,
+  async (req, res) => {
+    try {
+      const result = await pool.query(`
+        SELECT
+          telegram_id,
+          username,
+          balance,
+          created_at
+        FROM users
+        ORDER BY created_at DESC
+        LIMIT 100
+      `);
+
+      res.json({
+        users: result.rows
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        error: "خطای دریافت کاربران"
+      });
+    }
+  }
+);
+
+// ---------- ADMIN TRANSACTIONS ----------
+
+app.get(
+  "/api/admin/transactions",
+  telegramAuth,
+  adminAuth,
+  async (req, res) => {
+    try {
+      const result = await pool.query(`
+        SELECT
+          id,
+          telegram_id,
+          type,
+          amount,
+          description,
+          created_at
+        FROM transactions
+        ORDER BY created_at DESC
+        LIMIT 100
+      `);
+
+      res.json({
+        transactions: result.rows
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        error: "خطای دریافت تراکنش‌ها"
+      });
+    }
+  }
+);
+
 // ---------- HEALTH ----------
 
 app.get("/health", (req, res) => {
-  res.json({ ok: true });
+  res.json({
+    ok: true,
+    service: "STARX"
+  });
 });
 
 // ---------- START SERVER AND BOT ----------
 
 async function start() {
   await setupDatabase();
+
   await generateRounds();
 
   setInterval(() => {
@@ -366,21 +579,24 @@ async function start() {
   }, 1000);
 
   app.listen(PORT, () => {
-    console.log("STAR PLAY server started");
+    console.log("STARX server started on port " + PORT);
   });
 
   if (BOT_TOKEN) {
-    const bot = new TelegramBot(BOT_TOKEN, { polling: true });
+    const bot = new TelegramBot(
+      BOT_TOKEN,
+      { polling: true }
+    );
 
     bot.onText(/\/start/, (msg) => {
       bot.sendMessage(
         msg.chat.id,
-        "به STAR PLAY خوش آمدی ⭐",
+        "به STARX خوش آمدی ⭐",
         {
           reply_markup: {
             inline_keyboard: [[
               {
-                text: "ورود به STAR PLAY",
+                text: "🚀 ورود به STARX",
                 web_app: { url: WEBAPP_URL }
               }
             ]]
@@ -388,6 +604,15 @@ async function start() {
         }
       );
     });
+
+    bot.on("polling_error", (error) => {
+      console.error(
+        "Telegram polling error:",
+        error.message
+      );
+    });
+  } else {
+    console.warn("BOT_TOKEN تنظیم نشده است.");
   }
 }
 
