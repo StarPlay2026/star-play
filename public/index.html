@@ -1,129 +1,222 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STAR PLAY</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d1b;color:white;font-family:Arial;text-align:center}
-header{padding:25px;background:#111a30}
-h1{color:#55eaff}
-.balance,.panel{margin:18px auto;padding:20px;width:90%;max-width:430px;background:#172440;border:1px solid #354c78;border-radius:18px}
-.balance strong{display:block;color:#ffe36e;font-size:30px;margin:10px}
-h2{color:#55eaff}
-button{border:0;border-radius:12px;padding:14px 22px;font-size:16px;font-weight:bold;cursor:pointer;margin:8px}
-.primary{background:#35dce9;color:#071321;width:85%}
-.secondary{background:#283650;color:#aab8d5}
-#game{display:none}
-#multiplier{font-size:52px;color:#55eaff;margin:25px}
-#status{color:#ffe36e;min-height:25px}
-input{width:90px;padding:10px;border-radius:8px}
-footer{padding:20px;color:#8492ac;font-size:12px}
+body{
+ margin:0;background:#05030d;color:white;
+ font-family:Tahoma,Arial,sans-serif;
+ min-height:100vh;
+ background-image:
+ radial-gradient(ellipse at 50% 20%,#291052 0%,transparent 55%),
+ radial-gradient(ellipse at 90% 80%,#071b48 0%,transparent 50%);
+}
+.wrap{max-width:480px;margin:auto;padding:20px}
+header{text-align:center;padding:18px 0}
+.logo{
+ font-size:36px;font-weight:900;letter-spacing:3px;
+ color:#fff;text-shadow:0 0 12px #9b4dff,0 0 30px #493bff
+}
+.sub{color:#aaa;font-size:12px;margin-top:8px}
+.balance{
+ background:#111020;border:1px solid #7042c8;
+ border-radius:16px;padding:15px;text-align:center;
+ box-shadow:0 0 20px #5726a633;margin:15px 0
+}
+.balance strong{display:block;color:#a98bff;font-size:26px;margin-top:8px}
+.card{
+ background:linear-gradient(145deg,#17112b,#090d20);
+ border:1px solid #54328a;border-radius:20px;
+ padding:20px;margin:15px 0;
+ box-shadow:0 0 25px #5925a522
+}
+h2{text-align:center;margin:5px 0 15px}
+button{
+ width:100%;border:0;border-radius:13px;padding:15px;
+ font-size:17px;font-weight:bold;color:white;
+ background:linear-gradient(90deg,#7028d8,#245dff);
+ box-shadow:0 0 18px #673bff66;cursor:pointer;margin-top:10px
+}
+button:disabled{opacity:.4}
+.secondary{background:#242038;box-shadow:none}
+.game{display:none}
+.arena{
+ height:330px;position:relative;overflow:hidden;
+ border:1px solid #51348c;border-radius:18px;
+ background:
+ radial-gradient(circle at 50% 85%,#271052,transparent 48%),
+ linear-gradient(#080817,#030611);
+ margin:15px 0
+}
+.stars{
+ position:absolute;inset:0;
+ background-image:
+ radial-gradient(2px 2px at 20% 20%,white 50%,transparent),
+ radial-gradient(2px 2px at 70% 30%,#9f8bff 50%,transparent),
+ radial-gradient(1px 1px at 40% 60%,white 50%,transparent),
+ radial-gradient(2px 2px at 85% 75%,#5a9cff 50%,transparent);
+ background-size:150px 140px;
+ animation:twinkle 3s infinite alternate
+}
+@keyframes twinkle{to{opacity:.35}}
+.mult{
+ position:absolute;top:20px;width:100%;text-align:center;
+ font-size:42px;font-weight:bold;color:#a98aff;
+ text-shadow:0 0 15px #8b43ff
+}
+.rocket{
+ position:absolute;bottom:25px;left:50%;
+ transform:translateX(-50%);
+ font-size:65px;filter:drop-shadow(0 0 15px #8b42ff);
+ transition:bottom .12s linear
+}
+.flame{
+ position:absolute;left:50%;bottom:-25px;
+ width:18px;height:40px;transform:translateX(-50%);
+ background:linear-gradient(#8b45ff,#238cff,transparent);
+ border-radius:50%;filter:blur(7px);
+ animation:fire .18s infinite alternate
+}
+@keyframes fire{to{height:60px;opacity:.5}}
+.status{text-align:center;color:#bbb;min-height:24px}
+.actions{display:flex;gap:10px}
+.actions button{flex:1}
+.note{font-size:11px;color:#777;text-align:center;line-height:1.8}
 </style>
 </head>
 <body>
+<div class="wrap">
 <header>
-<h1>⭐ STAR PLAY ⭐</h1>
-<p>دنیای بازی و سرگرمی</p>
+ <div class="logo">🚀 STAR PLAY</div>
+ <div class="sub">ENTER THE FUTURE • NEON SPACE</div>
 </header>
 
-<div class="balance">
-امتیاز مجازی شما
-<strong id="score">1000 ⭐</strong>
-</div>
-
 <section id="home">
-<div class="panel">
-<h2>🚀 بازی انفجار (CRASH)</h2>
-<p>ضریب را دنبال کن و قبل از توقف برداشت کن!</p>
-<button class="primary" onclick="openGame()">ورود به بازی 🚀</button>
-</div>
-
-<div class="panel">
-<h2>💎 بازی Mines</h2>
-<p>به‌زودی...</p>
-<button class="secondary" disabled>به‌زودی</button>
-</div>
-
-<div class="panel">
-<h2>🎁 جایزه روزانه</h2>
-<p>به‌زودی...</p>
-<button class="secondary" disabled>به‌زودی</button>
-</div>
+ <div class="balance">
+  ⭐ موجودی ستاره‌های مجازی
+  <strong id="balance">1000</strong>
+ </div>
+ <div class="card">
+  <h2>🚀 بازی CRASH</h2>
+  <p style="text-align:center;color:#aaa">موشک را به پرواز دربیار و ضریب را تماشا کن!</p>
+  <button onclick="openGame()">ورود به بازی 🚀</button>
+ </div>
+ <div class="card">
+  <h2>💎 MINES</h2>
+  <p style="text-align:center;color:#888">به‌زودی...</p>
+ </div>
+ <div class="card">
+  <h2>🎁 DAILY REWARD</h2>
+  <p style="text-align:center;color:#888">به‌زودی...</p>
+ </div>
+ <p class="note">STAR PLAY یک بازی نمایشی با امتیاز مجازی است.</p>
 </section>
 
-<section id="game">
-<div class="panel">
-<h2>🚀 CRASH</h2>
-<p>امتیاز بازی:</p>
-<input id="bet" type="number" min="10" value="50">
-<div id="multiplier">1.00x</div>
-<div id="status">برای شروع آماده‌ای؟</div>
-<button class="primary" id="start" onclick="startGame()">شروع بازی</button>
-<br>
-<button class="primary" id="cash" onclick="cashOut()" disabled>برداشت امتیاز</button>
-<br>
-<button class="secondary" onclick="goHome()">بازگشت به صفحه اصلی</button>
-</div>
+<section id="game" class="game">
+ <div class="balance">
+  ⭐ ستاره‌های مجازی: <strong id="gameBalance">1000</strong>
+ </div>
+ <div class="arena">
+  <div class="stars"></div>
+  <div class="mult" id="multiplier">1.00x</div>
+  <div class="rocket" id="rocket">🚀<div class="flame"></div></div>
+ </div>
+ <div class="status" id="status">برای شروع پرواز آماده‌ای؟</div>
+ <button id="start">شروع پرواز 🚀</button>
+ <button id="cash" disabled>دریافت امتیاز ⭐</button>
+ <button class="secondary" onclick="goHome()">بازگشت به صفحه اصلی</button>
+ <p class="note">این بازی صرفاً سرگرمی است. امتیازها مجازی‌اند و ارزش نقدی ندارند.</p>
 </section>
-
-<footer>
-STAR PLAY نسخه سرگرمی و آزمایشی<br>
-بدون پول واقعی، پرداخت یا برداشت مالی
-</footer>
+</div>
 
 <script>
-let score=Number(localStorage.getItem("starScore")||1000);
-let running=false,timer=null,startTime=0,crashAt=0,bet=0,mult=1;
+const $ = id => document.getElementById(id);
+let points = Number(localStorage.getItem("starPoints"));
+if(!Number.isFinite(points) || points < 0) points = 1000;
 
-function updateScore(){
- document.getElementById("score").textContent=score+" ⭐";
- localStorage.setItem("starScore",score);
+let running = false;
+let multiplier = 1;
+let startTime = 0;
+let crashAt = 0;
+let frame = null;
+
+function save(){
+ localStorage.setItem("starPoints",points);
+ $("balance").textContent = Math.floor(points);
+ $("gameBalance").textContent = Math.floor(points);
 }
+save();
 
 function openGame(){
- document.getElementById("home").style.display="none";
- document.getElementById("game").style.display="block";
+ $("home").style.display="none";
+ $("game").style.display="block";
+ resetRocket();
 }
+
 function goHome(){
- if(running)return;
- document.getElementById("game").style.display="none";
- document.getElementById("home").style.display="block";
+ if(running) return;
+ $("game").style.display="none";
+ $("home").style.display="block";
+ save();
 }
-function startGame(){
- if(running)return;
- bet=Math.floor(Number(document.getElementById("bet").value));
- if(!Number.isFinite(bet)||bet<10){status.textContent="حداقل 10 امتیاز لازم است";return}
- if(bet>score){status.textContent="امتیاز کافی نداری";return}
- score-=bet;updateScore();
- mult=1;crashAt=1.15+Math.random()*3.85;
- startTime=Date.now();running=true;
- multiplier.textContent="1.00x";
- status.textContent="🚀 بازی شروع شد";
- start.disabled=true;cash.disabled=false;
- timer=setInterval(()=>{
-  mult=1+(Date.now()-startTime)/1000*.35;
-  if(mult>=crashAt){mult=crashAt;endGame();return}
-  multiplier.textContent=mult.toFixed(2)+"x";
- },50);
+
+function resetRocket(){
+ $("rocket").style.bottom="25px";
+ $("multiplier").textContent="1.00x";
+ $("status").textContent="برای شروع پرواز آماده‌ای؟";
+ $("start").disabled=false;
+ $("cash").disabled=true;
 }
+
+function startFlight(){
+ if(running) return;
+ running=true;
+ multiplier=1;
+ startTime=performance.now();
+ crashAt=7000+Math.random()*8000;
+ $("start").disabled=true;
+ $("cash").disabled=false;
+ $("status").textContent="موشک در حال پرواز است! 🚀";
+ $("rocket").style.bottom="25px";
+ frame=requestAnimationFrame(animate);
+}
+
+function animate(now){
+ if(!running) return;
+ const elapsed=now-startTime;
+ multiplier=1+elapsed/5000;
+ $("multiplier").textContent=multiplier.toFixed(2)+"x";
+ const height=Math.min(245,25+elapsed/35);
+ $("rocket").style.bottom=height+"px";
+
+ if(elapsed>=crashAt){
+  running=false;
+  $("status").textContent="💥 موشک متوقف شد! این دور تمام شد.";
+  $("start").disabled=false;
+  $("cash").disabled=true;
+  return;
+ }
+ frame=requestAnimationFrame(animate);
+}
+
 function cashOut(){
- if(!running)return;
- let reward=Math.floor(bet*mult);
- score+=reward;updateScore();
- running=false;clearInterval(timer);
- cash.disabled=true;start.disabled=false;
- multiplier.textContent=mult.toFixed(2)+"x";
- status.textContent="🎉 "+reward+" امتیاز مجازی گرفتی!";
+ if(!running) return;
+ running=false;
+ cancelAnimationFrame(frame);
+ const earned=Math.floor(10*multiplier);
+ points+=earned;
+ save();
+ $("status").textContent="🎉 موفق شدی! "+earned+" ستاره مجازی گرفتی.";
+ $("cash").disabled=true;
+ $("start").disabled=false;
 }
-function endGame(){
- running=false;clearInterval(timer);
- cash.disabled=true;start.disabled=false;
- multiplier.textContent="💥 "+mult.toFixed(2)+"x";
- status.textContent="ضریب متوقف شد! این دور را باختی.";
-}
-updateScore();
+
+$("start").addEventListener("click",startFlight);
+$("cash").addEventListener("click",cashOut);
 </script>
 </body>
 </html>
