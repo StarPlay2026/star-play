@@ -1,33 +1,31 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>STAR PLAY - Crash</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STAR PLAY</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d1b;color:white;font-family:Arial,sans-serif;text-align:center}
-header{padding:22px;background:#111a30;border-bottom:1px solid #26365c}
-h1{color:#55eaff;margin:5px}
-.balance{margin:18px auto;padding:18px;width:90%;max-width:400px;background:#172b50;border:1px solid #4b7aff;border-radius:18px}
-.balance strong{display:block;color:#ffe36e;font-size:30px;margin-top:8px}
-main{max-width:480px;margin:auto;padding:15px}
-.panel{background:#121b30;border:1px solid #293d68;border-radius:18px;padding:20px;margin-bottom:16px}
-#multiplier{font-size:52px;font-weight:bold;color:#55eaff;margin:22px}
-#status{color:#b9c9e8;min-height:24px}
-button{border:0;border-radius:12px;padding:15px 20px;font-size:16px;font-weight:bold;cursor:pointer;margin:6px}
-#start{background:#36d9e8;color:#071321;width:85%}
-#cashout{background:#ffe36e;color:#171000;width:85%}
-button:disabled{opacity:.35}
-input{width:80px;padding:10px;border-radius:8px;border:0;text-align:center;font-size:16px}
-footer{padding:20px;color:#8290ad;font-size:12px}
+body{margin:0;background:#090d1b;color:white;font-family:Arial;text-align:center}
+header{padding:25px;background:#111a30}
+h1{color:#55eaff}
+.balance,.panel{margin:18px auto;padding:20px;width:90%;max-width:430px;background:#172440;border:1px solid #354c78;border-radius:18px}
+.balance strong{display:block;color:#ffe36e;font-size:30px;margin:10px}
+h2{color:#55eaff}
+button{border:0;border-radius:12px;padding:14px 22px;font-size:16px;font-weight:bold;cursor:pointer;margin:8px}
+.primary{background:#35dce9;color:#071321;width:85%}
+.secondary{background:#283650;color:#aab8d5}
+#game{display:none}
+#multiplier{font-size:52px;color:#55eaff;margin:25px}
+#status{color:#ffe36e;min-height:25px}
+input{width:90px;padding:10px;border-radius:8px}
+footer{padding:20px;color:#8492ac;font-size:12px}
 </style>
 </head>
 <body>
 <header>
-<h1>⭐ STAR PLAY</h1>
-<p>CRASH GAME 🚀</p>
+<h1>⭐ STAR PLAY ⭐</h1>
+<p>دنیای بازی و سرگرمی</p>
 </header>
 
 <div class="balance">
@@ -35,122 +33,96 @@ footer{padding:20px;color:#8290ad;font-size:12px}
 <strong id="score">1000 ⭐</strong>
 </div>
 
-<main>
+<section id="home">
 <div class="panel">
-<h2>🚀 بازی Crash</h2>
-<p>مقدار امتیاز بازی:</p>
-<input id="bet" type="number" min="10" max="1000" value="50">
+<h2>🚀 بازی انفجار (CRASH)</h2>
+<p>ضریب را دنبال کن و قبل از توقف برداشت کن!</p>
+<button class="primary" onclick="openGame()">ورود به بازی 🚀</button>
+</div>
+
+<div class="panel">
+<h2>💎 بازی Mines</h2>
+<p>به‌زودی...</p>
+<button class="secondary" disabled>به‌زودی</button>
+</div>
+
+<div class="panel">
+<h2>🎁 جایزه روزانه</h2>
+<p>به‌زودی...</p>
+<button class="secondary" disabled>به‌زودی</button>
+</div>
+</section>
+
+<section id="game">
+<div class="panel">
+<h2>🚀 CRASH</h2>
+<p>امتیاز بازی:</p>
+<input id="bet" type="number" min="10" value="50">
 <div id="multiplier">1.00x</div>
-<div id="status">برای شروع بازی آماده‌ای؟</div>
+<div id="status">برای شروع آماده‌ای؟</div>
+<button class="primary" id="start" onclick="startGame()">شروع بازی</button>
 <br>
-<button id="start" onclick="startGame()">شروع بازی</button>
+<button class="primary" id="cash" onclick="cashOut()" disabled>برداشت امتیاز</button>
 <br>
-<button id="cashout" onclick="cashOut()" disabled>برداشت امتیاز</button>
+<button class="secondary" onclick="goHome()">بازگشت به صفحه اصلی</button>
 </div>
-<div class="panel">
-<h3>📜 قوانین بازی</h3>
-<p>با شروع بازی، امتیاز انتخابی کم می‌شود.</p>
-<p>قبل از توقف ضریب، برداشت کن تا امتیاز مجازی بگیری.</p>
-<p>اگر ضریب متوقف شود، امتیاز همان دور از دست می‌رود.</p>
-</div>
-</main>
+</section>
 
 <footer>
-نسخه سرگرمی و آزمایشی STAR PLAY<br>
+STAR PLAY نسخه سرگرمی و آزمایشی<br>
 بدون پول واقعی، پرداخت یا برداشت مالی
 </footer>
 
 <script>
 let score=Number(localStorage.getItem("starScore")||1000);
-let running=false;
-let timer=null;
-let startTime=0;
-let crashAt=0;
-let betAmount=0;
-let multiplier=1;
-
-const scoreBox=document.getElementById("score");
-const multiplierBox=document.getElementById("multiplier");
-const statusBox=document.getElementById("status");
-const startButton=document.getElementById("start");
-const cashButton=document.getElementById("cashout");
+let running=false,timer=null,startTime=0,crashAt=0,bet=0,mult=1;
 
 function updateScore(){
- scoreBox.textContent=score+" ⭐";
+ document.getElementById("score").textContent=score+" ⭐";
  localStorage.setItem("starScore",score);
 }
 
+function openGame(){
+ document.getElementById("home").style.display="none";
+ document.getElementById("game").style.display="block";
+}
+function goHome(){
+ if(running)return;
+ document.getElementById("game").style.display="none";
+ document.getElementById("home").style.display="block";
+}
 function startGame(){
  if(running)return;
-
- betAmount=Math.floor(Number(document.getElementById("bet").value));
-
- if(!Number.isFinite(betAmount)||betAmount<10){
-  statusBox.textContent="حداقل امتیاز بازی 10 است.";
-  return;
- }
-
- if(betAmount>score){
-  statusBox.textContent="امتیاز کافی نداری!";
-  return;
- }
-
- score-=betAmount;
- updateScore();
-
- multiplier=1;
- crashAt=1.15+Math.random()*3.85;
- startTime=Date.now();
- running=true;
-
- multiplierBox.textContent="1.00x";
- multiplierBox.style.color="#55eaff";
- statusBox.textContent="🚀 بازی شروع شد!";
- startButton.disabled=true;
- cashButton.disabled=false;
-
+ bet=Math.floor(Number(document.getElementById("bet").value));
+ if(!Number.isFinite(bet)||bet<10){status.textContent="حداقل 10 امتیاز لازم است";return}
+ if(bet>score){status.textContent="امتیاز کافی نداری";return}
+ score-=bet;updateScore();
+ mult=1;crashAt=1.15+Math.random()*3.85;
+ startTime=Date.now();running=true;
+ multiplier.textContent="1.00x";
+ status.textContent="🚀 بازی شروع شد";
+ start.disabled=true;cash.disabled=false;
  timer=setInterval(()=>{
-  let elapsed=(Date.now()-startTime)/1000;
-  multiplier=1+elapsed*0.35;
-
-  if(multiplier>=crashAt){
-   multiplier=crashAt;
-   endGame();
-   return;
-  }
-
-  multiplierBox.textContent=multiplier.toFixed(2)+"x";
+  mult=1+(Date.now()-startTime)/1000*.35;
+  if(mult>=crashAt){mult=crashAt;endGame();return}
+  multiplier.textContent=mult.toFixed(2)+"x";
  },50);
 }
-
 function cashOut(){
  if(!running)return;
-
- let reward=Math.floor(betAmount*multiplier);
- score+=reward;
- updateScore();
-
- running=false;
- clearInterval(timer);
- cashButton.disabled=true;
- startButton.disabled=false;
-
- multiplierBox.textContent=multiplier.toFixed(2)+"x";
- multiplierBox.style.color="#ffe36e";
- statusBox.textContent="🎉 موفق شدی! "+reward+" امتیاز مجازی گرفتی.";
+ let reward=Math.floor(bet*mult);
+ score+=reward;updateScore();
+ running=false;clearInterval(timer);
+ cash.disabled=true;start.disabled=false;
+ multiplier.textContent=mult.toFixed(2)+"x";
+ status.textContent="🎉 "+reward+" امتیاز مجازی گرفتی!";
 }
-
 function endGame(){
- running=false;
- clearInterval(timer);
- cashButton.disabled=true;
- startButton.disabled=false;
-
- multiplierBox.textContent="💥 "+multiplier.toFixed(2)+"x";
- multiplierBox.style.color="#ff6565";
- statusBox.textContent="ضریب متوقف شد! امتیاز این دور از دست رفت.";
+ running=false;clearInterval(timer);
+ cash.disabled=true;start.disabled=false;
+ multiplier.textContent="💥 "+mult.toFixed(2)+"x";
+ status.textContent="ضریب متوقف شد! این دور را باختی.";
 }
-
 updateScore();
 </script>
 </body>
