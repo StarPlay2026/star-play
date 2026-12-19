@@ -1,13 +1,17 @@
+
 const express = require("express");
 const { Pool } = require("pg");
 const TelegramBot = require("node-telegram-bot-api");
+const crypto = require("crypto");
 
 const app = express();
 app.use(express.json());
 app.use(express.static("public"));
 
 const PORT = process.env.PORT || 3000;
-const WEBAPP_URL = process.env.WEBAPP_URL || "https://star-play.onrender.com";
+const BOT_TOKEN = process.env.BOT_TOKEN;
+const WEBAPP_URL =
+  process.env.WEBAPP_URL || "https://star-play.onrender.com";
 
 if (!process.env.DATABASE_URL) {
   console.error("DATABASE_URL تنظیم نشده است!");
@@ -18,6 +22,8 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false }
 });
+
+// ---------- DATABASE ----------
 
 async function setupDatabase() {
   await pool.query(`
@@ -31,7 +37,109 @@ async function setupDatabase() {
       UNIQUE(day_key, day_number)
     )
   `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      telegram_id BIGINT PRIMARY KEY,
+      username TEXT,
+      balance BIGINT NOT NULL DEFAULT 0,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS promo_claims (
+      id BIGSERIAL PRIMARY KEY,
+      telegram_id BIGINT NOT NULL REFERENCES users(telegram_id),
+      code TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE(telegram_id, code)
+    )
+  `);
 }
+
+// ---------- TELEGRAM LOGIN SECURITY ----------
+
+function verifyTelegramData(initData) {
+  if (!BOT_TOKEN || !initData) return null;
+
+  const params = new URLSearchParams(initData);
+  const hash = params.get("hash");
+
+  if (!hash) return null;
+
+  const authDate = Number(params.get("auth_date"));
+
+  if (!authDate || Date.now() / 1000 - authDate > 86400) {
+    return null;
+  }
+
+  params.delete("hash");
+
+  const dataCheckString = [...params.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, value]) => `${key}=${value}`)
+    .join("\n");
+
+  const secretKey = crypto
+    .createHmac("sha256", "WebAppData")
+    .update(BOT_TOKEN)
+    .digest();
+
+  const calculatedHash = crypto
+    .createHmac("sha256", secretKey)
+    .update(dataCheckString)
+    .digest("hex");
+
+  const a = Buffer.from(calculatedHash, "hex");
+  const b = Buffer.from(hash, "hex");
+
+  if (
+    a.length !== b.length ||
+    !crypto.timingSafeEqual(a, b)
+  ) {
+    return null;
+  }
+
+  try {
+    const user = JSON.parse(params.get("user") || "{}");
+
+    if (!user.id) return null;
+
+    return user;
+  } catch {
+    return null;
+  }
+}
+
+async function telegramAuth(req, res, next) {
+  try {
+    const initData = req.get("x-telegram-init-data");
+    const user = verifyTelegramData(initData);
+
+    if (!user) {
+      return res.status(401).json({
+        error: "لطفاً از طریق تلگرام وارد شوید."
+      });
+    }
+
+    await pool.query(
+      `INSERT INTO users (telegram_id, username)
+       VALUES ($1, $2)
+       ON CONFLICT (telegram_id)
+       DO UPDATE SET username = EXCLUDED.username`,
+      [user.id, user.username || null]
+    );
+
+    req.telegramUser = user;
+    next();
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "خطای سرور" });
+  }
+}
+
+// ---------- DAILY RESULTS ----------
 
 function getDailyResults(day) {
   let seed = 123456789;
@@ -76,10 +184,7 @@ async function generateRounds() {
   const last = saved.rows[0].last;
   const { results, random } = getDailyResults(day);
 
-  for (let n = 1; n <= last; n++) {
-    // هماهنگ‌سازی ترتیب تولید اعداد تصادفی
-    random();
-  }
+  for (let n = 1; n <= last; n++) random();
 
   for (let n = last + 1; n <= due; n++) {
     const group = results[n - 1];
@@ -94,19 +199,15 @@ async function generateRounds() {
 
     await pool.query(
       `INSERT INTO rounds
-      (day_key, day_number, multiplier, result_group, created_at)
-      VALUES ($1,$2,$3,$4,$5)
-      ON CONFLICT (day_key, day_number) DO NOTHING`,
-      [
-        day,
-        n,
-        multiplier.toFixed(2),
-        group,
-        createdAt
-      ]
+       (day_key, day_number, multiplier, result_group, created_at)
+       VALUES ($1,$2,$3,$4,$5)
+       ON CONFLICT (day_key, day_number) DO NOTHING`,
+      [day, n, multiplier.toFixed(2), group, createdAt]
     );
   }
 }
+
+// ---------- OLD STATS AND HISTORY ----------
 
 app.get("/api/stats", async (req, res) => {
   try {
@@ -162,9 +263,99 @@ app.get("/api/rounds", async (req, res) => {
   }
 });
 
+// ---------- USER BALANCE ----------
+
+app.get("/api/me", telegramAuth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT telegram_id, username, balance FROM users WHERE telegram_id=$1",
+      [req.telegramUser.id]
+    );
+
+    res.json({ user: result.rows[0] });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "خطای دریافت موجودی" });
+  }
+});
+
+// ---------- FILOO PROMO CODE ----------
+
+app.post("/api/redeem", telegramAuth, async (req, res) => {
+  const code = String(req.body.code || "").trim().toUpperCase();
+
+  if (code !== "FILOO") {
+    return res.status(400).json({ error: "کد واردشده معتبر نیست." });
+  }
+
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // جلوگیری از عبور هم‌زمان درخواست‌ها از سقف ۱۰۰۰ نفر
+    await client.query("SELECT pg_advisory_xact_lock(717388304)");
+
+    const alreadyUsed = await client.query(
+      "SELECT id FROM promo_claims WHERE telegram_id=$1 AND code=$2",
+      [req.telegramUser.id, "FILOO"]
+    );
+
+    if (alreadyUsed.rowCount > 0) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({
+        error: "شما قبلاً از این کد استفاده کرده‌اید."
+      });
+    }
+
+    const count = await client.query(
+      "SELECT COUNT(*)::int AS total FROM promo_claims WHERE code=$1",
+      ["FILOO"]
+    );
+
+    if (count.rows[0].total >= 1000) {
+      await client.query("ROLLBACK");
+      return res.status(410).json({
+        error: "ظرفیت ۱۰۰۰ نفری کد تمام شده است."
+      });
+    }
+
+    await client.query(
+      "INSERT INTO promo_claims (telegram_id, code) VALUES ($1,$2)",
+      [req.telegramUser.id, "FILOO"]
+    );
+
+    const updated = await client.query(
+      `UPDATE users
+       SET balance = balance + 5000
+       WHERE telegram_id=$1
+       RETURNING balance`,
+      [req.telegramUser.id]
+    );
+
+    await client.query("COMMIT");
+
+    res.json({
+      success: true,
+      message: "۵۰۰۰ توکن به حساب شما اضافه شد.",
+      balance: updated.rows[0].balance
+    });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error(error);
+    res.status(500).json({ error: "خطای شارژ حساب" });
+  } finally {
+    client.release();
+  }
+});
+
+// ---------- HEALTH ----------
+
 app.get("/health", (req, res) => {
   res.json({ ok: true });
 });
+
+// ---------- START SERVER AND BOT ----------
 
 async function start() {
   await setupDatabase();
@@ -178,11 +369,8 @@ async function start() {
     console.log("STAR PLAY server started");
   });
 
-  if (process.env.BOT_TOKEN) {
-    const bot = new TelegramBot(
-      process.env.BOT_TOKEN,
-      { polling: true }
-    );
+  if (BOT_TOKEN) {
+    const bot = new TelegramBot(BOT_TOKEN, { polling: true });
 
     bot.onText(/\/start/, (msg) => {
       bot.sendMessage(
