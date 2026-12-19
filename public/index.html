@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STAR PLAY</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -45,6 +46,7 @@ input{
  background:#090d20;color:white;border:1px solid #7042c8;
  font-size:16px;margin-top:8px
 }
+label{display:block;color:#c5b5ff;font-size:14px}
 #game{display:none}
 .arena{
  height:350px;position:relative;overflow:hidden;
@@ -86,7 +88,6 @@ input{
 }
 @keyframes fire{to{height:58px;opacity:.5}}
 .status{text-align:center;color:#bbb;min-height:25px}
-.history-title{font-size:18px;margin:20px 0 12px}
 .history-item{
  display:flex;justify-content:space-between;align-items:center;
  gap:8px;padding:13px;margin:8px 0;
@@ -99,6 +100,7 @@ input{
 .note{font-size:11px;color:#777;text-align:center;line-height:1.9}
 </style>
 </head>
+
 <body>
 <div class="wrap">
 
@@ -125,7 +127,7 @@ input{
  <div class="card">
   <h3 style="text-align:center">🎁 شارژ موجودی با کد هدیه</h3>
   <p style="text-align:center;color:#aaa">
-   کد هدیه FILOO را وارد کن و ۵۰۰۰ ستاره مجازی بگیر!
+   کد FILOO را وارد کن و ۵۰۰۰ ستاره مجازی بگیر!
   </p>
   <input id="giftCode" placeholder="کد هدیه را وارد کن">
   <button onclick="redeemGift()">دریافت ۵۰۰۰ ستاره ⭐</button>
@@ -163,6 +165,19 @@ input{
 
  <div class="status" id="status">برای شروع آماده‌ای؟</div>
 
+ <div class="card">
+  <label for="betAmount">💰 مبلغ ورود (ستاره مجازی)</label>
+  <input
+   id="betAmount"
+   type="number"
+   min="1"
+   step="1"
+   value="10"
+   placeholder="مبلغ دلخواه را وارد کن"
+  >
+  <p class="note">مبلغ دلخواه خودت را وارد کن.</p>
+ </div>
+
  <button id="start">شروع پرواز 🚀</button>
  <button id="cash" disabled>دریافت امتیاز ⭐</button>
 
@@ -180,19 +195,24 @@ input{
   امتیازها مجازی و صرفاً برای سرگرمی هستند و ارزش نقدی ندارند.
  </p>
 </section>
+
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
 
-let points = Number(localStorage.getItem("starPoints"));
-if(!Number.isFinite(points) || points < 0) points = 1000;
+function readNumber(key, fallback){
+ const value=Number(localStorage.getItem(key));
+ return Number.isSafeInteger(value) && value>=0 ? value : fallback;
+}
 
-let history = [];
-try {
- history = JSON.parse(localStorage.getItem("starHistory") || "[]");
+let points=readNumber("starPoints",1000);
+let history=[];
+
+try{
+ history=JSON.parse(localStorage.getItem("starHistory")||"[]");
  if(!Array.isArray(history)) history=[];
-} catch(e) { history=[]; }
+}catch(e){history=[];}
 
 let running=false;
 let multiplier=1;
@@ -200,20 +220,19 @@ let startTime=0;
 let crashAt=0;
 let frame=null;
 let bet=10;
-let roundNumber=Number(localStorage.getItem("roundNumber")) || history.length;
+let roundNumber=readNumber("roundNumber",history.length);
 
 function savePoints(){
  localStorage.setItem("starPoints",String(points));
- $("balance").textContent=Math.floor(points);
- $("gameBalance").textContent=Math.floor(points);
+ $("balance").textContent=points;
+ $("gameBalance").textContent=points;
 }
 
 function redeemGift(){
  const input=$("giftCode");
  const message=$("giftMessage");
- const code=input.value.trim().toUpperCase();
 
- if(code!=="FILOO"){
+ if(input.value.trim().toUpperCase()!=="FILOO"){
   message.style.color="#ff6584";
   message.textContent="❌ کد هدیه اشتباه است";
   return;
@@ -306,11 +325,19 @@ function resetRocket(){
 function startFlight(){
  if(running) return;
 
- if(points<bet){
-  $("status").textContent="امتیاز مجازی کافی نیست.";
+ const amount=Number($("betAmount").value);
+
+ if(!Number.isSafeInteger(amount)||amount<=0){
+  $("status").textContent="لطفاً یک مبلغ معتبر وارد کن.";
   return;
  }
 
+ if(amount>points){
+  $("status").textContent="موجودی مجازی کافی نیست.";
+  return;
+ }
+
+ bet=amount;
  points-=bet;
  savePoints();
 
@@ -341,6 +368,7 @@ function animate(now){
  if(elapsed>=crashAt){
   running=false;
   recordRound(false,bet,multiplier);
+
   $("status").textContent="💥 موشک متوقف شد! این دست باخت.";
   $("start").disabled=false;
   $("cash").disabled=true;
@@ -374,7 +402,6 @@ function cashOut(){
 
 function clearHistory(){
  if(running) return;
-
  if(!confirm("تاریخچه پاک شود؟")) return;
 
  history=[];
@@ -387,5 +414,6 @@ $("cash").addEventListener("click",cashOut);
 savePoints();
 renderHistory();
 </script>
+
 </body>
 </html>
