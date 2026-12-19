@@ -40,6 +40,11 @@ button{
 }
 button:disabled{opacity:.4}
 .secondary{background:#242038;box-shadow:none}
+input{
+ width:100%;padding:14px;border-radius:12px;
+ background:#090d20;color:white;border:1px solid #7042c8;
+ font-size:16px;margin-top:8px
+}
 #game{display:none}
 .arena{
  height:350px;position:relative;overflow:hidden;
@@ -96,16 +101,19 @@ button:disabled{opacity:.4}
 </head>
 <body>
 <div class="wrap">
+
 <header>
  <div class="logo">🚀 STAR PLAY</div>
  <div class="sub">NEON SPACE • CRASH GAME</div>
 </header>
 
 <section id="home">
+
  <div class="balance">
   ⭐ موجودی ستاره‌های مجازی
   <strong id="balance">1000</strong>
  </div>
+
  <div class="card">
   <h2 style="text-align:center">🚀 بازی CRASH</h2>
   <p style="text-align:center;color:#aaa">
@@ -113,18 +121,32 @@ button:disabled{opacity:.4}
   </p>
   <button onclick="openGame()">ورود به بازی 🚀</button>
  </div>
+
+ <div class="card">
+  <h3 style="text-align:center">🎁 شارژ موجودی با کد هدیه</h3>
+  <p style="text-align:center;color:#aaa">
+   کد هدیه FILOO را وارد کن و ۵۰۰۰ ستاره مجازی بگیر!
+  </p>
+  <input id="giftCode" placeholder="کد هدیه را وارد کن">
+  <button onclick="redeemGift()">دریافت ۵۰۰۰ ستاره ⭐</button>
+  <p id="giftMessage" style="text-align:center"></p>
+ </div>
+
  <div class="card">
   <h3 style="text-align:center">💎 MINES</h3>
   <p style="text-align:center;color:#888">به‌زودی...</p>
  </div>
+
  <div class="card">
   <h3 style="text-align:center">🎁 DAILY REWARD</h3>
   <p style="text-align:center;color:#888">به‌زودی...</p>
  </div>
+
  <p class="note">STAR PLAY یک بازی نمایشی با امتیاز مجازی است.</p>
 </section>
 
 <section id="game">
+
  <div class="balance">
   ⭐ موجودی ستاره‌های مجازی
   <strong id="gameBalance">1000</strong>
@@ -153,6 +175,7 @@ button:disabled{opacity:.4}
  </div>
 
  <button class="secondary" onclick="goHome()">بازگشت به خانه</button>
+
  <p class="note">
   امتیازها مجازی و صرفاً برای سرگرمی هستند و ارزش نقدی ندارند.
  </p>
@@ -176,13 +199,39 @@ let multiplier=1;
 let startTime=0;
 let crashAt=0;
 let frame=null;
-let roundNumber=0;
 let bet=10;
+let roundNumber=Number(localStorage.getItem("roundNumber")) || history.length;
 
 function savePoints(){
  localStorage.setItem("starPoints",String(points));
  $("balance").textContent=Math.floor(points);
  $("gameBalance").textContent=Math.floor(points);
+}
+
+function redeemGift(){
+ const input=$("giftCode");
+ const message=$("giftMessage");
+ const code=input.value.trim().toUpperCase();
+
+ if(code!=="FILOO"){
+  message.style.color="#ff6584";
+  message.textContent="❌ کد هدیه اشتباه است";
+  return;
+ }
+
+ if(localStorage.getItem("filooUsed")==="yes"){
+  message.style.color="#ff6584";
+  message.textContent="❌ این کد قبلاً استفاده شده است";
+  return;
+ }
+
+ points+=5000;
+ localStorage.setItem("filooUsed","yes");
+ savePoints();
+
+ message.style.color="#45e6a1";
+ message.textContent="🎉 ۵۰۰۰ ستاره مجازی دریافت کردی!";
+ input.value="";
 }
 
 function saveHistory(){
@@ -192,10 +241,12 @@ function saveHistory(){
 
 function renderHistory(){
  const box=$("history");
+
  if(history.length===0){
   box.innerHTML='<div class="empty">هنوز بازی‌ای انجام ندادی.</div>';
   return;
  }
+
  box.innerHTML=history.slice(0,30).map(item=>`
   <div class="history-item">
    <div>
@@ -216,6 +267,8 @@ function renderHistory(){
 
 function recordRound(win,amount,finalMultiplier){
  roundNumber++;
+ localStorage.setItem("roundNumber",String(roundNumber));
+
  history.unshift({
   id:roundNumber,
   multiplier:finalMultiplier.toFixed(2),
@@ -223,6 +276,7 @@ function recordRound(win,amount,finalMultiplier){
   win:win,
   date:new Date().toLocaleString("fa-IR")
  });
+
  saveHistory();
 }
 
@@ -244,13 +298,14 @@ function goHome(){
 function resetRocket(){
  $("rocket").style.bottom="25px";
  $("multiplier").textContent="1.00x";
- $("status").textContent="برای شروع پرواز آماده‌ای؟";
+ $("status").textContent="برای شروع آماده‌ای؟";
  $("start").disabled=false;
  $("cash").disabled=true;
 }
 
 function startFlight(){
  if(running) return;
+
  if(points<bet){
   $("status").textContent="امتیاز مجازی کافی نیست.";
   return;
@@ -262,8 +317,6 @@ function startFlight(){
  running=true;
  multiplier=1;
  startTime=performance.now();
-
- // پایان تصادفی این دور
  crashAt=7000+Math.random()*8000;
 
  $("start").disabled=true;
@@ -282,7 +335,6 @@ function animate(now){
 
  $("multiplier").textContent=multiplier.toFixed(2)+"x";
 
- // حرکت موشک هماهنگ با ضریب
  const height=Math.min(260,25+elapsed/30);
  $("rocket").style.bottom=height+"px";
 
@@ -315,13 +367,16 @@ function cashOut(){
 
  $("status").textContent=
   "🎉 دریافت شد! سود مجازی: "+profit+" ستاره";
+
  $("cash").disabled=true;
  $("start").disabled=false;
 }
 
 function clearHistory(){
  if(running) return;
+
  if(!confirm("تاریخچه پاک شود؟")) return;
+
  history=[];
  saveHistory();
 }
