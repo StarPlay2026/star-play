@@ -153,6 +153,12 @@ async function setupDatabase() {
     );
   `);
 
+  // اصلاح جدول قدیمی users بدون حذف اطلاعات قبلی
+  await pool.query(`
+    ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS first_name TEXT DEFAULT ''
+  `);
+
   console.log("Database tables ready.");
 }
 
