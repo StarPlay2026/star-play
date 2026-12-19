@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const express = require("express");
@@ -12,7 +13,8 @@ app.use(express.static("public"));
 
 const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.BOT_TOKEN;
-const WEBAPP_URL = process.env.WEBAPP_URL || "https://star-play.onrender.com";
+const WEBAPP_URL =
+  process.env.WEBAPP_URL || "https://star-play.onrender.com";
 const ADMIN_TELEGRAM_ID = process.env.ADMIN_TELEGRAM_ID;
 
 if (!process.env.DATABASE_URL) {
@@ -90,6 +92,13 @@ async function setupDatabase() {
   await pool.query(`
     CREATE INDEX IF NOT EXISTS game_sessions_user_date
     ON game_sessions(telegram_id, started_at DESC)
+  `);
+
+  // بستن بازی‌های فعال قدیمی برای جلوگیری از خطای ایندکس
+  await pool.query(`
+    UPDATE game_sessions
+    SET status='cancelled', finished_at=NOW()
+    WHERE status='active'
   `);
 
   await pool.query(`
@@ -859,10 +868,4 @@ app.post(
         success: true,
         result: won ? "won" : "safe",
         cell,
-        revealed: newRevealed,
-        safeCount: newRevealed.length,
-        score,
-        message: won
-          ? "تبریک! تمام خانه‌های امن را پیدا کردی."
-          : "آفرین! این خانه امن بود."
-      });
+        revealed: newR
