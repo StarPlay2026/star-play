@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -16,7 +15,7 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .logo{color:#ff2929;font-size:27px;font-weight:900;letter-spacing:2px;text-shadow:0 0 15px red}
 .user{background:#191919;border:1px solid #444;padding:10px;border-radius:20px;font-size:11px}
 .hero{text-align:center;padding:20px 0}
-.hero h1{font-size:30px}
+.hero h1{font-size:27px}
 .hero h1 span{color:#ff2929}
 .hero p{font-size:12px;color:#aaa;line-height:2}
 .card{background:linear-gradient(145deg,#241010,#111);border:1px solid #572020;border-radius:18px;padding:18px;margin-bottom:18px}
@@ -24,16 +23,16 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .balance{background:#171717;border:1px solid #383838;border-radius:14px;padding:17px}
 .balance small{color:#aaa;font-size:12px}
 .amount{font-size:30px;font-weight:bold;color:#ff3939;margin:12px 0}
-.caption{font-size:11px;color:#999}
+.caption{font-size:11px;color:#999;line-height:2}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
 .coin{background:#171717;border:1px solid #383838;padding:14px;border-radius:13px}
-.coin strong{display:block;font-size:19px;margin-top:10px}
+.coin strong{display:block;font-size:17px;margin-top:10px}
 .btn{width:100%;padding:13px;border:0;border-radius:11px;background:#e52626;color:white;font-weight:bold;cursor:pointer}
 .btn.secondary{background:#242424;border:1px solid #555}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .game-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.game{text-align:center;background:#171717;border:1px solid #4b2020;border-radius:15px;padding:18px 10px}
+.game{background:#171717;border:1px solid #4b2020;border-radius:15px;padding:15px 10px;text-align:center}
 .game .emoji{font-size:32px}
 .game h3{margin:10px 0}
 .game p{font-size:11px;color:#aaa;line-height:1.8}
@@ -51,7 +50,21 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 table{width:100%;border-collapse:collapse;font-size:11px;min-width:330px}
 td,th{padding:10px 7px;border-bottom:1px solid #393939;text-align:right;white-space:nowrap}
 th{color:#ff5555}
-.hidden{display:none}
+.hidden{display:none!important}
+
+/* Game styles */
+.game-area{margin-top:18px}
+.game-screen{background:#0d0d0d;border:1px solid #552020;border-radius:15px;padding:15px;margin-top:12px}
+.multiplier{font-size:43px;font-weight:bold;color:#ff3939;text-align:center;margin:20px 0;text-shadow:0 0 18px #a00}
+.crash-rocket{text-align:center;font-size:55px;margin:10px}
+.game-message{text-align:center;font-size:12px;color:#ccc;line-height:2;min-height:30px;margin:10px 0}
+.mine-board{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:15px 0}
+.mine-cell{aspect-ratio:1;border:1px solid #6a2929;border-radius:9px;background:linear-gradient(145deg,#292020,#151515);color:white;font-size:22px;cursor:pointer}
+.mine-cell:disabled{cursor:default;opacity:1}
+.mine-cell.safe{background:#12472a;border-color:#24a85c}
+.mine-cell.bomb{background:#641919;border-color:#ff3333}
+.game-info{display:flex;justify-content:space-between;font-size:11px;color:#aaa;margin:10px 0}
+.history-item{background:#171717;border:1px solid #333;border-radius:10px;padding:12px;margin:8px 0;font-size:11px;line-height:2}
 </style>
 </head>
 
@@ -83,27 +96,84 @@ th{color:#ff5555}
 
   <div class="actions">
     <button class="btn" onclick="showToast('درگاه پرداخت هنوز راه‌اندازی نشده است.')">➕ شارژ حساب</button>
-    <button class="btn secondary" onclick="showToast('سیستم برداشت هنوز راه‌اندازی نشده است.')">برداشت</button>
+    <button class="btn secondary" onclick="showToast('برداشت واقعی فعال نیست.')">برداشت</button>
   </div>
   <div id="accountStatus" class="status">در حال دریافت اطلاعات حساب...</div>
 </section>
 
 <section class="card">
   <div class="heading">🎮 بازی‌های STARX</div>
+
   <div class="game-grid">
     <div class="game">
       <div class="emoji">🚀</div>
       <h3>CRASH</h3>
-      <p>به‌زودی فعال می‌شود.</p>
-      <button class="btn secondary" disabled>به‌زودی</button>
+      <p>قبل از سقوط ضریب خارج شو!</p>
+      <button class="btn" onclick="openGame('CRASH')">ورود به بازی</button>
     </div>
+
     <div class="game">
       <div class="emoji">💣</div>
       <h3>MINES</h3>
-      <p>به‌زودی فعال می‌شود.</p>
-      <button class="btn secondary" disabled>به‌زودی</button>
+      <p>خانه‌های امن را پیدا کن!</p>
+      <button class="btn" onclick="openGame('MINES')">ورود به بازی</button>
     </div>
   </div>
+
+  <div id="gameArea" class="game-area hidden">
+
+    <!-- CRASH -->
+    <div id="crashScreen" class="game-screen hidden">
+      <div class="heading">🚀 بازی CRASH</div>
+      <div class="caption">بازی آزمایشی با امتیاز غیرقابل‌برداشت</div>
+
+      <div class="crash-rocket" id="crashRocket">🚀</div>
+      <div class="multiplier" id="multiplier">1.00x</div>
+
+      <div class="game-message" id="crashMessage">
+        برای شروع بازی دکمه زیر را بزن.
+      </div>
+
+      <button class="btn" id="crashStart" onclick="startGame('CRASH')">
+        شروع بازی
+      </button>
+
+      <button class="btn secondary hidden" id="crashStop" onclick="stopCrash()">
+        🛑 خروج از بازی
+      </button>
+    </div>
+
+    <!-- MINES -->
+    <div id="minesScreen" class="game-screen hidden">
+      <div class="heading">💣 بازی MINES</div>
+      <div class="caption">۵ مین مخفی در ۲۵ خانه وجود دارد.</div>
+
+      <div class="game-info">
+        <span>خانه‌های امن: <b id="safeCount">0</b> از 20</span>
+        <span>امتیاز: <b id="minesScore">0</b></span>
+      </div>
+
+      <div class="mine-board" id="mineBoard"></div>
+
+      <div class="game-message" id="minesMessage">
+        برای شروع بازی دکمه زیر را بزن.
+      </div>
+
+      <button class="btn" id="minesStart" onclick="startGame('MINES')">
+        شروع بازی
+      </button>
+    </div>
+
+    <button class="btn secondary" style="margin-top:12px" onclick="closeGame()">
+      بستن بازی
+    </button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="heading">📜 تاریخچه بازی‌ها</div>
+  <button class="btn secondary" onclick="loadHistory()">🔄 دریافت تاریخچه</button>
+  <div id="historyList" class="status">برای مشاهده تاریخچه دکمه بالا را بزن.</div>
 </section>
 
 <section class="card promo">
@@ -120,7 +190,7 @@ th{color:#ff5555}
   <button class="btn" onclick="inviteFriends()">اشتراک‌گذاری لینک دعوت</button>
 </section>
 
-<!-- پنل مدیریت؛ فقط پس از تأیید سرور نمایش داده می‌شود -->
+<!-- Admin panel -->
 <section class="card admin hidden" id="adminPanel">
   <div class="heading">👑 پنل مدیریت STARX</div>
   <div class="caption">دسترسی مدیر تأیید شده است.</div>
@@ -170,8 +240,8 @@ th{color:#ff5555}
 
 <div class="notice">
   STARX<br>
-  موجودی و تراکنش‌ها باید از طریق سرور تأیید شوند.<br>
-  پرداخت و برداشت واقعی هنوز فعال نیستند.
+  بازی‌ها آزمایشی هستند و امتیازها ارزش نقدی ندارند.<br>
+  پرداخت و برداشت واقعی فعال نیست.
 </div>
 
 </div>
@@ -180,45 +250,56 @@ th{color:#ff5555}
 
 <script>
 const tg = window.Telegram?.WebApp;
+
 let currentUser = null;
+let activeSessionId = null;
+let activeGame = null;
+let crashStartedAt = 0;
+let crashTimer = null;
+let minesFinished = false;
+let minesRevealed = [];
 
 function showToast(message){
-  const box=document.getElementById("toast");
-  box.textContent=message;
-  box.style.display="block";
-  setTimeout(()=>box.style.display="none",3000);
+  const box = document.getElementById("toast");
+  box.textContent = message;
+  box.style.display = "block";
+  setTimeout(() => box.style.display = "none", 3000);
 }
 
 function getInitData(){
   return tg?.initData || "";
 }
 
-async function api(url, options={}){
-  const initData=getInitData();
-  if(!initData) throw new Error("لطفاً STARX را از داخل ربات تلگرام باز کن.");
+async function api(url, options = {}){
+  const initData = getInitData();
 
-  const headers={
+  if(!initData){
+    throw new Error("لطفاً STARX را از داخل ربات تلگرام باز کن.");
+  }
+
+  const headers = {
     "Content-Type":"application/json",
     "x-telegram-init-data":initData,
     ...(options.headers || {})
   };
 
-  const response=await fetch(url,{...options,headers});
-  const data=await response.json().catch(()=>({}));
+  const response = await fetch(url, {...options, headers});
+  const data = await response.json().catch(() => ({}));
 
   if(!response.ok){
-    throw new Error(data.error || "خطا در ارتباط با سرور");
+    throw new Error(data.error || data.message || ("خطای سرور: " + response.status));
   }
+
   return data;
 }
 
 function formatNumber(value){
-  const number=Number(value);
+  const number = Number(value);
   return Number.isFinite(number) ? number.toLocaleString("en-US") : "0";
 }
 
 async function loadAccount(){
-  const status=document.getElementById("accountStatus");
+  const status = document.getElementById("accountStatus");
 
   try{
     if(tg){
@@ -228,171 +309,351 @@ async function loadAccount(){
       tg.setBackgroundColor("#090909");
     }
 
-    const user=tg?.initDataUnsafe?.user;
+    const user = tg?.initDataUnsafe?.user;
+
     if(user){
-      document.getElementById("username").textContent=
+      document.getElementById("username").textContent =
         user.first_name || user.username || "بازیکن STARX";
     }
 
-    const result=await api("/api/me");
-    currentUser=result.user;
+    const result = await api("/api/me");
+    currentUser = result.user;
 
-    document.getElementById("stars").textContent=
+    document.getElementById("stars").textContent =
       formatNumber(currentUser.balance);
 
-    status.textContent="حساب شما با موفقیت به سرور متصل شد. ✓";
+    status.textContent = "حساب شما با موفقیت به سرور متصل شد. ✓";
 
-    // تأیید مدیر فقط توسط سرور انجام می‌شود
     await loadAdmin();
 
   }catch(error){
-    document.getElementById("stars").textContent="---";
-    status.textContent=error.message;
+    document.getElementById("stars").textContent = "---";
+    status.textContent = error.message;
   }
 }
 
-async function redeemCode(){
-  const input=document.getElementById("promoCode");
-  const button=document.getElementById("redeemButton");
-  const status=document.getElementById("promoStatus");
-  const code=input.value.trim();
+/* GAME MENU */
+function openGame(game){
+  document.getElementById("gameArea").classList.remove("hidden");
+  document.getElementById("crashScreen").classList.toggle("hidden", game !== "CRASH");
+  document.getElementById("minesScreen").classList.toggle("hidden", game !== "MINES");
 
-  if(!code){
-    status.textContent="لطفاً کد هدیه را وارد کن.";
+  document.getElementById("gameArea").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+function closeGame(){
+  document.getElementById("gameArea").classList.add("hidden");
+}
+
+/* START GAME */
+async function startGame(game){
+  if(activeSessionId){
+    showToast("ابتدا بازی فعال فعلی را تمام کن.");
     return;
   }
 
-  button.disabled=true;
-  button.textContent="در حال بررسی...";
+  const button = document.getElementById(
+    game === "CRASH" ? "crashStart" : "minesStart"
+  );
+
+  button.disabled = true;
+  button.textContent = "در حال شروع...";
 
   try{
-    const result=await api("/api/redeem",{
+    const result = await api("/api/games/start", {
+      method:"POST",
+      body:JSON.stringify({game})
+    });
+
+    activeSessionId = result.sessionId;
+    activeGame = game;
+
+    if(game === "CRASH"){
+      startCrashDisplay();
+    }else{
+      startMinesDisplay();
+    }
+
+    showToast("بازی با موفقیت شروع شد!");
+
+  }catch(error){
+    showToast(error.message);
+    document.getElementById(
+      game === "CRASH" ? "crashMessage" : "minesMessage"
+    ).textContent = error.message;
+
+  }finally{
+    button.disabled = false;
+    button.textContent = "شروع بازی";
+  }
+}
+
+/* CRASH */
+function startCrashDisplay(){
+  document.getElementById("crashStart").classList.add("hidden");
+  document.getElementById("crashStop").classList.remove("hidden");
+
+  document.getElementById("crashMessage").textContent =
+    "ضریب در حال افزایش است! قبل از سقوط خارج شو.";
+
+  document.getElementById("crashRocket").textContent = "🚀";
+  crashStartedAt = Date.now();
+
+  clearInterval(crashTimer);
+
+  crashTimer = setInterval(() => {
+    const seconds = (Date.now() - crashStartedAt) / 1000;
+    const multiplier = Math.exp(seconds * 0.12);
+
+    document.getElementById("multiplier").textContent =
+      multiplier.toFixed(2) + "x";
+  }, 80);
+}
+
+async function stopCrash(){
+  if(!activeSessionId || activeGame !== "CRASH") return;
+
+  const button = document.getElementById("crashStop");
+  button.disabled = true;
+  button.textContent = "در حال بررسی...";
+
+  try{
+    const result = await api("/api/games/crash/stop", {
+      method:"POST",
+      body:JSON.stringify({sessionId:activeSessionId})
+    });
+
+    clearInterval(crashTimer);
+
+    if(result.result === "cashed_out"){
+      document.getElementById("multiplier").textContent =
+        Number(result.multiplier).toFixed(2) + "x";
+
+      document.getElementById("crashRocket").textContent = "🛬";
+
+      document.getElementById("crashMessage").textContent =
+        "تبریک! با ضریب " + Number(result.multiplier).toFixed(2) +
+        " خارج شدی. امتیاز آزمایشی: " + formatNumber(result.score);
+
+    }else{
+      document.getElementById("crashRocket").textContent = "💥";
+      document.getElementById("crashMessage").textContent =
+        "موشک سقوط کرد! این دور امتیازی نگرفتی.";
+    }
+
+    finishCurrentGame();
+    await loadHistory();
+
+  }catch(error){
+    showToast(error.message);
+
+  }finally{
+    button.disabled = false;
+    button.textContent = "🛑 خروج از بازی";
+  }
+}
+
+/* MINES */
+function startMinesDisplay(){
+  minesFinished = false;
+  minesRevealed = [];
+
+  document.getElementById("safeCount").textContent = "0";
+  document.getElementById("minesScore").textContent = "0";
+  document.getElementById("minesMessage").textContent =
+    "خانه‌های امن را انتخاب کن. مراقب مین‌ها باش!";
+
+  document.getElementById("minesStart").classList.add("hidden");
+
+  const board = document.getElementById("mineBoard");
+  board.replaceChildren();
+
+  for(let i = 0; i < 25; i++){
+    const cell = document.createElement("button");
+    cell.className = "mine-cell";
+    cell.textContent = "?";
+    cell.dataset.cell = String(i);
+    cell.onclick = () => revealMine(i);
+    board.appendChild(cell);
+  }
+}
+
+async function revealMine(cell){
+  if(!activeSessionId || activeGame !== "MINES" || minesFinished) return;
+
+  const buttons = document.querySelectorAll(".mine-cell");
+  const button = buttons[cell];
+
+  if(!button || button.disabled) return;
+
+  button.disabled = true;
+  button.textContent = "…";
+
+  try{
+    const result = await api("/api/games/mines/reveal", {
+      method:"POST",
+      body:JSON.stringify({
+        sessionId:activeSessionId,
+        cell
+      })
+    });
+
+    if(result.result === "mine"){
+      minesFinished = true;
+
+      button.textContent = "💣";
+      button.classList.add("bomb");
+
+      const mines = Array.isArray(result.mines) ? result.mines : [];
+
+      mines.forEach(index => {
+        const mineButton = buttons[Number(index)];
+        if(mineButton){
+          mineButton.textContent = "💣";
+          mineButton.classList.add("bomb");
+          mineButton.disabled = true;
+        }
+      });
+
+      document.getElementById("minesMessage").textContent =
+        "💥 مین پیدا شد! این دور امتیازی نگرفتی.";
+
+      finishCurrentGame();
+      await loadHistory();
+      return;
+    }
+
+    minesRevealed = Array.isArray(result.revealed)
+      ? result.revealed
+      : minesRevealed;
+
+    button.textContent = "💎";
+    button.classList.add("safe");
+
+    document.getElementById("safeCount").textContent =
+      String(result.safeCount ?? minesRevealed.length);
+
+    document.getElementById("minesScore").textContent =
+      formatNumber(result.score);
+
+    if(result.result === "won"){
+      minesFinished = true;
+
+      document.getElementById("minesMessage").textContent =
+        "🏆 عالی بود! همه خانه‌های امن را پیدا کردی. امتیاز: " +
+        formatNumber(result.score);
+
+      finishCurrentGame();
+      await loadHistory();
+
+    }else{
+      document.getElementById("minesMessage").textContent =
+        "آفرین! این خانه امن بود. خانه بعدی را انتخاب کن.";
+    }
+
+  }catch(error){
+    button.disabled = false;
+    button.textContent = "?";
+    showToast(error.message);
+  }
+}
+
+/* FINISH */
+function finishCurrentGame(){
+  clearInterval(crashTimer);
+
+  activeSessionId = null;
+  activeGame = null;
+
+  document.getElementById("crashStop").classList.add("hidden");
+  document.getElementById("crashStart").classList.remove("hidden");
+  document.getElementById("minesStart").classList.remove("hidden");
+
+  document.getElementById("crashStart").textContent = "بازی دوباره";
+  document.getElementById("minesStart").textContent = "بازی دوباره";
+}
+
+/* HISTORY */
+async function loadHistory(){
+  const box = document.getElementById("historyList");
+  box.textContent = "در حال دریافت تاریخچه...";
+
+  try{
+    const result = await api("/api/games/history");
+    const sessions = Array.isArray(result.sessions) ? result.sessions : [];
+
+    if(!sessions.length){
+      box.textContent = "هنوز بازی‌ای ثبت نشده است.";
+      return;
+    }
+
+    box.replaceChildren();
+
+    sessions.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "history-item";
+
+      const gameName = item.game === "CRASH" ? "🚀 CRASH" : "💣 MINES";
+
+      div.textContent =
+        gameName +
+        " | وضعیت: " + (item.status || "-") +
+        " | امتیاز: " + formatNumber(item.score);
+
+      box.appendChild(div);
+    });
+
+  }catch(error){
+    box.textContent = error.message;
+  }
+}
+
+/* PROMO */
+async function redeemCode(){
+  const input = document.getElementById("promoCode");
+  const button = document.getElementById("redeemButton");
+  const status = document.getElementById("promoStatus");
+  const code = input.value.trim();
+
+  if(!code){
+    status.textContent = "لطفاً کد هدیه را وارد کن.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "در حال بررسی...";
+
+  try{
+    const result = await api("/api/redeem", {
       method:"POST",
       body:JSON.stringify({code})
     });
 
-    document.getElementById("stars").textContent=
+    document.getElementById("stars").textContent =
       formatNumber(result.balance);
 
-    status.textContent=result.message || "کد با موفقیت ثبت شد.";
-    input.value="";
+    status.textContent = result.message || "کد با موفقیت ثبت شد.";
+    input.value = "";
+
   }catch(error){
-    status.textContent=error.message;
+    status.textContent = error.message;
+
   }finally{
-    button.disabled=false;
-    button.textContent="ثبت کد هدیه";
+    button.disabled = false;
+    button.textContent = "ثبت کد هدیه";
   }
 }
 
+/* INVITE */
 function inviteFriends(){
-  const botLink="https://t.me/StarPlayDemoBot";
+  const botLink = "https://t.me/StarPlayDemoBot";
 
   if(tg){
     tg.openTelegramLink(botLink);
   }else if(navigator.share){
     navigator.share({
       title:"STARX",
-      text:"به STARX بپیوند!",
-      url:botLink
-    });
-  }else{
-    navigator.clipboard?.writeText(botLink);
-    showToast("لینک ربات کپی شد.");
-  }
-}
-
-function pick(object, keys, fallback=""){
-  for(const key of keys){
-    if(object && object[key] !== undefined && object[key] !== null){
-      return object[key];
-    }
-  }
-  return fallback;
-}
-
-function makeCell(value){
-  const td=document.createElement("td");
-  td.textContent=String(value ?? "-");
-  return td;
-}
-
-function renderRows(elementId, rows, columns, emptyMessage){
-  const tbody=document.getElementById(elementId);
-  tbody.replaceChildren();
-
-  if(!Array.isArray(rows) || rows.length===0){
-    const tr=document.createElement("tr");
-    const td=makeCell(emptyMessage);
-    td.colSpan=columns.length;
-    tr.appendChild(td);
-    tbody.appendChild(tr);
-    return;
-  }
-
-  rows.forEach(item=>{
-    const tr=document.createElement("tr");
-    columns.forEach(column=>{
-      tr.appendChild(makeCell(pick(item,column.keys,"-")));
-    });
-    tbody.appendChild(tr);
-  });
-}
-
-async function loadAdmin(){
-  const panel=document.getElementById("adminPanel");
-  const status=document.getElementById("adminStatus");
-
-  panel.classList.add("hidden");
-
-  try{
-    // اگر کاربر مدیر نباشد، سرور درخواست را رد می‌کند
-    const summary=await api("/api/admin/summary");
-    const usersResult=await api("/api/admin/users");
-    const transactionsResult=await api("/api/admin/transactions");
-
-    const users=Array.isArray(usersResult) ? usersResult :
-      (usersResult.users || usersResult.rows || []);
-
-    const transactions=Array.isArray(transactionsResult) ? transactionsResult :
-      (transactionsResult.transactions || transactionsResult.rows || []);
-
-    const totalUsers=pick(summary,["totalUsers","total_users","usersCount","userCount"],users.length);
-    const totalBalance=pick(summary,["totalBalance","total_balance","totalPoints","total_points"],"اطلاعات موجود نیست");
-    const totalTransactions=pick(summary,["totalTransactions","total_transactions","transactionsCount"],transactions.length);
-
-    document.getElementById("adminUsers").textContent=formatNumber(totalUsers);
-    document.getElementById("adminBalance").textContent=
-      typeof totalBalance==="number" || !isNaN(Number(totalBalance))
-        ? formatNumber(totalBalance) : String(totalBalance);
-    document.getElementById("adminTransactions").textContent=formatNumber(totalTransactions);
-
-    renderRows("usersTable",users,[
-      {keys:["telegram_id","telegramId","id"]},
-      {keys:["username","first_name","name"]},
-      {keys:["balance","points"]}
-    ],"هنوز کاربری ثبت نشده است.");
-
-    renderRows("transactionsTable",transactions,[
-      {keys:["telegram_id","telegramId","user_id"]},
-      {keys:["type"]},
-      {keys:["amount"]},
-      {keys:["description"]}
-    ],"هنوز تراکنشی ثبت نشده است.");
-
-    panel.classList.remove("hidden");
-    status.textContent="اطلاعات پنل با موفقیت دریافت شد. ✓";
-
-  }catch(error){
-    // خطای دسترسی مدیر برای کاربران عادی طبیعی است
-    if(error.message.includes("403") || error.message.toLowerCase().includes("admin")){
-      status.textContent="دسترسی مدیریت برای این حساب فعال نیست.";
-    }else{
-      status.textContent="پنل مدیریت بارگذاری نشد: "+error.message;
-    }
-  }
-}
-
-loadAccount();
-</script>
-</body>
-</html>
+      text:"به STARX 
